@@ -18,3 +18,15 @@ CHROMIUM_PATH=… node promo/render.mjs --frames 5,12.5,41 /tmp/controle   # ima
 ```
 
 Pour changer un texte, un prix ou une durée : modifier `index.html` / `promo.js` (les instants des scènes sont dans l'objet `T`, les coupes de la musique dans `audio.py`). Les prix des films suivent le site : ils sont lus dans `assets/offres.js`, généré par `node tools/build-site.mjs` depuis `tools/content/offres.mjs`. Après un changement de prix, relancer le build puis refaire les films.
+
+## Reel Instagram
+
+`reel/` contient un reel vertical de 29,5 s : une table de quatre perdue faute de site, puis la même soirée rejouée avec un site. Le restaurant et la conversation sont fictifs ; les écrans sont ceux des vraies démos.
+
+```
+CHROMIUM_PATH=… node promo/reel/capture.mjs             # écrans (heure figée sur celle de l'histoire)
+python3 promo/reel/audio.py                             # bande-son → promo/audio/reel.wav
+CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel.mp4 --audio promo/audio/reel.wav
+```
+
+Le prix et le délai affichés à la fin sont écrits dans `reel/index.html` : à corriger si l'offre Express change.
