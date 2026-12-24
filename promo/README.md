@@ -30,3 +30,13 @@ CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel.mp4 --audio promo/a
 ```
 
 Le prix et le délai affichés à la fin sont écrits dans `reel/index.html` : à corriger si l'offre Express change.
+
+### Reel n° 2 : coiffeur
+
+`reel-coiffeur/` (27 s) reprend le style et le rendu du premier. Le salon est fictif, et la vidéo porte la mention « Concept ». `sons.py` contient les instruments communs aux deux bandes-son.
+
+```
+CHROMIUM_PATH=… node promo/reel-coiffeur/capture.mjs
+python3 promo/reel-coiffeur/audio.py
+CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel-coiffeur.mp4 --audio promo/audio/reel-coiffeur.wav --reel reel-coiffeur
+```

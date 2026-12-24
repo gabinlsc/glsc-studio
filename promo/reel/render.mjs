@@ -1,12 +1,12 @@
 // Rendu du reel : 4 pages en parallèle, puis ffmpeg (H.264, 1080 × 1920, 30 i/s).
-//   CHROMIUM_PATH=… node promo/reel/render.mjs sortie.mp4 [--audio promo/audio/reel.wav]     ou     --frames 1,5.5 dossier/
+//   CHROMIUM_PATH=… node promo/reel/render.mjs sortie.mp4 [--audio promo/audio/reel.wav] [--reel reel-coiffeur]     ou     --frames 1,5.5 dossier/
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve, launch } from '../../tests/helpers.mjs';
-const args = process.argv.slice(2), FPS = 30, N = 4, { base, close } = await serve({ csp: false }), b = await launch();
-const ouvrir = async () => { const p = await (await b.newContext({ viewport: { width: 1080, height: 1920 } })).newPage(); p.on('pageerror', (e) => console.error('ERREUR PAGE', e.message)); await p.goto(base + '/promo/reel/'); await p.waitForFunction(() => window.READY === true); return p; };
+const args = process.argv.slice(2), reel = args.includes('--reel') ? args[args.indexOf('--reel') + 1] : 'reel', FPS = 30, N = 4, { base, close } = await serve({ csp: false }), b = await launch();
+const ouvrir = async () => { const p = await (await b.newContext({ viewport: { width: 1080, height: 1920 } })).newPage(); p.on('pageerror', (e) => console.error('ERREUR PAGE', e.message)); await p.goto(base + `/promo/${reel}/`); await p.waitForFunction(() => window.READY === true); return p; };
 const pages = await Promise.all(Array.from({ length: N }, ouvrir)), fixe = args[0] === '--frames';
 const total = await pages[0].evaluate(() => window.TOTAL), dir = fixe ? args[2] : mkdtempSync(join(tmpdir(), 'reel-')); mkdirSync(dir, { recursive: true });
 const images = fixe ? args[1].split(',').map((t) => [+t, `t${(+t).toFixed(2).padStart(5, '0')}.jpg`]) : Array.from({ length: Math.round(total * FPS) }, (_, i) => [i / FPS, `${String(i).padStart(5, '0')}.jpg`]);
