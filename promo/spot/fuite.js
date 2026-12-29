@@ -1,79 +1,6 @@
-/* Spot vertical « Ça fuit. » (30 s, 1080 × 1920). Dessin animé sur canvas : render(t) dessine l'instant t, toujours à l'identique.
-   Musique à 120 à la minute : un temps = 0,5 s. Les instants des scènes sont repris dans audio.py. */
+/* Spot « Ça fuit. » (30 s). Les instants des scènes sont repris dans audio.py. */
 (function () {
   'use strict';
-  const cv = document.getElementById('c'), final = cv.getContext('2d');
-  const tampon = document.createElement('canvas'); tampon.width = 1080; tampon.height = 1920; const relais = document.createElement('canvas'); relais.width = 1080; relais.height = 1920; const X = tampon.getContext('2d');
-  const W = 1080, H = 1920, PI = Math.PI, TAU = PI * 2;
-  const bleu = '#2447D6', profond = '#1B37B0', clair = '#A9BAF3', pale = '#E9EEFE', encre = '#0B1220', blanc = '#FFFFFF', or = '#D9A441', lampe = '#FFD98A', nuit = '#121C4E', mur = '#1C2B70', rouge = '#E2503F', peau = '#E9B48C';
-  const TOTAL = 30;
-
-  // ------------------------------------------------ temps
-  const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  const p = (t, a, b) => lim((t - a) / (b - a));
-  const mix = (a, b, k) => a + (b - a) * k;
-  const doux = (k) => k * k * (3 - 2 * k), sort = (k) => 1 - Math.pow(1 - k, 3), entre = (k) => k * k * k;
-  const io = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  const saute = (k) => { const c = 2.2; return k <= 0 ? 0 : 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
-  const hasard = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-
-  // ------------------------------------------------ crayon
-  const avec = (f) => { X.save(); f(); X.restore(); };
-  const rect = (x, y, w, h, c, r = 0) => { X.fillStyle = c; X.beginPath(); if (r) X.roundRect(x, y, w, h, r); else X.rect(x, y, w, h); X.fill(); };
-  const rond = (x, y, r, c) => { X.fillStyle = c; X.beginPath(); X.arc(x, y, Math.max(0, r), 0, TAU); X.fill(); };
-  const trace = (d, c) => { X.fillStyle = c; X.fill(new Path2D(d)); };
-  const trait = (d, c, l, bout = 'butt') => { X.strokeStyle = c; X.lineWidth = l; X.lineCap = bout; X.lineJoin = 'round'; X.stroke(new Path2D(d)); };
-  const place = (x, y, s = 1, r = 0) => { X.translate(x, y); X.rotate(r); X.scale(s, s); };
-  function mot(t, x, y, taille, c = blanc, o = {}) {
-    X.font = `${o.g || 700} ${taille}px ${o.f || 'ID'}`; X.letterSpacing = (o.l ?? -.04) * taille + 'px'; X.textAlign = o.a || 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = c; X.fillText(t, x + (o.a === 'left' ? 0 : (o.l ?? -.04) * taille / 2), y);
-  }
-  // Un titre claque : il arrive trop grand et se pose, puis repart d'un coup.
-  function claque(t, lignes, a, z, y, taille, c = blanc) {
-    if (t < a || t > z) return;
-    const k = p(t, a, a + .2), s = mix(1.7, 1, sort(k)) * (1 + .035 * Math.sin(p(t, a + .2, a + .5) * PI)), q = entre(p(t, z - .14, z));
-    avec(() => { X.globalAlpha *= lim(k * 2.5) * (1 - q); place(540, y - q * 90, s); lignes.forEach((l, i) => mot(l, 0, i * taille * .98, taille, c)); });
-  }
-
-  // ------------------------------------------------ personnage (repère : pieds à 0, tête vers -118 ; 140 de haut)
-  const bras = (x, y, a, b, manche, main = peau) => { const cx = x + Math.cos(a) * 21, cy = y + Math.sin(a) * 21, mx = cx + Math.cos(b) * 20, my = cy + Math.sin(b) * 20; trait(`M${x} ${y}L${cx} ${cy}L${mx} ${my}`, manche, 9, 'round'); rond(mx, my, 5.4, main); return [mx, my]; };
-  function heros(o = {}) { // le client en pyjama : { g, d } angles des bras, jambe, bonnet, canard
-    const j = o.jambe || 0, m = {};
-    trait(`M-6 -44L${-7 - j * 10} -4h9`, clair, 11, 'round'); trait(`M6 -44L${7 + j * 10} -4h9`, clair, 11, 'round');
-    const g = o.g || [PI * .62, PI * .5], d = o.d || [PI * .38, PI * .5];
-    m.g = bras(-11, -86, g[0], g[1], pale);
-    X.save(); X.beginPath(); X.moveTo(-17, -40); X.lineTo(-13, -86); X.bezierCurveTo(-12, -98, 12, -98, 13, -86); X.lineTo(17, -40); X.closePath(); X.fillStyle = pale; X.fill(); X.clip(); for (let i = -14; i < 18; i += 9) rect(i, -100, 3, 62, clair); X.restore();
-    m.d = bras(11, -86, d[0], d[1], pale);
-    avec(() => {
-      X.translate(0, -96); X.rotate(o.tete || 0); rond(0, -14, 13.5, peau); rond(12, -12, 3, peau);
-      const b = o.bonnet || 0; // le bout du bonnet pend et se balance
-      trace(`M-14 -17C-14 -38 14 -38 14 -17Z`, bleu); trait(`M-6 -31Q${-22 - b * 4} ${-40 - b * 12} ${-27 - b * 5} ${-14 - b * 28}`, bleu, 10, 'round'); rond(-27 - b * 5, -12 - b * 28, 5.6, blanc); rect(-16, -20, 32, 6, blanc, 3);
-      if (o.canard) avec(() => { place(0, -40, .34, Math.sin(o.canard * 6) * .08); canard(); });
-    });
-    return m;
-  }
-  function plombier(o = {}) {
-    const g = o.g || [PI * .62, PI * .5], d = o.d || [PI * .38, PI * .5];
-    trait('M-7 -44L-8 -4h9', bleu, 12, 'round'); trait('M7 -44L8 -4h9', bleu, 12, 'round');
-    bras(-12, -86, g[0], g[1], or, '#8D5A3B'); trace('M-18 -40L-14 -86C-13 -98 13 -98 14 -86L18 -40Z', or); trace('M-18 -40L-15 -70H15L18 -40Z', bleu); trait('M-9 -70V-94M9 -70V-94', bleu, 5);
-    const m = bras(12, -86, d[0], d[1], or, '#8D5A3B');
-    avec(() => { place(m[0], m[1], 1, d[1] + PI / 2 + (o.cle || 0)); trait('M0 8V-24', clair, 6, 'round'); trait('M-6 -38C-10 -28 -4 -24 0 -24C4 -24 10 -28 6 -38', clair, 6, 'round'); });
-    avec(() => { X.translate(0, -96); X.rotate(o.tete || 0); rond(0, -14, 13.5, '#8D5A3B'); trace('M-14 -16C-14 -34 14 -34 14 -16Z', encre); rect(4, -19, 20, 5, encre, 2.5); });
-  }
-  // canard de bain, repère centré, environ 150 de large
-  function canard(tuba) {
-    trace('M-70 -8C-60 6 -40 0 -26 -6C-10 -10 -8 -20 -12 -34C-18 -62 32 -76 40 -40C44 -22 36 -12 50 2C64 34 40 52 0 52C-44 52 -72 34 -70 -8Z', lampe); trace('M-34 14C-20 34 12 34 22 12C6 2 -20 2 -34 14Z', or); trace('M36 -46C54 -50 66 -42 70 -34C60 -26 48 -26 38 -30Z', rouge); rond(20, -44, 5.5, encre);
-    if (tuba) { rect(2, -58, 40, 24, blanc, 11); rect(7, -53, 30, 14, clair, 7); rond(24, -46, 4.5, encre); trait('M-8 -28C-24 -34 -22 -60 -20 -92', rouge, 8, 'round'); }
-  }
-  const poisson = (q) => { trace('M-46 0C-20 -34 26 -30 46 0C26 30 -20 34 -46 0Z', or); trace(`M-40 0L-76 ${-26 + q * 10}L-68 0L-76 ${26 + q * 10}Z`, or); trait('M8 -20Q-2 0 8 20', '#B9832A', 5); rond(26, -6, 5, encre); };
-
-  // ------------------------------------------------ eau
-  function eau(y, t, houle = 26, a = .86) {
-    const vague = (dy, am, l, v, c, al) => { X.globalAlpha = al; X.fillStyle = c; X.beginPath(); X.moveTo(0, H + 40); for (let x = 0; x <= W; x += 20) X.lineTo(x, y + dy + Math.sin(x / l + t * v) * am + Math.sin(x / (l * .43) - t * v * 1.4) * am * .35); X.lineTo(W, H + 40); X.closePath(); X.fill(); };
-    if (y > H + 60) return;
-    avec(() => { vague(-20, houle * .9, 150, -3.1, clair, .55 * a); vague(0, houle, 190, 2.6, bleu, a); vague(70, houle * .8, 230, -2, profond, .5 * a); });
-  }
-  const bulles = (t, n, graine, x0 = 0, x1 = W, v = 420) => { for (let i = 0; i < n; i++) { const h = hasard(i + graine), y = H + 60 - ((t * v * (.6 + h) + hasard(i * 3 + graine) * 2200) % 2200), r = 6 + 20 * hasard(i * 7 + graine); X.strokeStyle = pale; X.globalAlpha = .55; X.lineWidth = 4; X.beginPath(); X.arc(mix(x0, x1, hasard(i * 5 + graine)) + Math.sin(t * 4 + i) * 16, y, r, 0, TAU); X.stroke(); } X.globalAlpha = 1; };
-
   // ------------------------------------------------ la cuisine (1080 × 1920)
   const HX = 760, HY = 1520, HS = 4.3;
   function cuisine(t, o = {}) {
@@ -93,11 +20,6 @@
       if (o.repare) { trait('M252 1140V1000C252 910 392 910 392 1000V1030', pale, 38, 'round'); avec(() => { place(300, 934, 1, -.5); rect(-26, -30, 52, 60, or, 8); trait('M-14 -30V30M4 -30V30', '#B9832A', 4); }); }
     });
   }
-  function goutte(x, y0, y1, t, a) { // une goutte gonfle, tombe, éclabousse : arrive en bas à l'instant a
-    const g = p(t, a - .42, a - .2), c = p(t, a - .2, a);
-    if (t > a - .42 && t < a) { const y = mix(y0, y1, c * c), s = .4 + .6 * g; avec(() => { place(x, y + 10, s * 1.3); X.scale(1 - c * .25, 1 + c * .5); trace('M0 -34C14 -8 20 2 20 12A20 20 0 0 1 -20 12C-20 2 -14 -8 0 -34Z', '#6F8BF2'); }); }
-    const e = p(t, a, a + .32); if (t >= a && e < 1) for (let i = -2; i <= 2; i++) rond(x + i * 46 * e, y1 - Math.sin(e * PI) * (70 - Math.abs(i) * 16), 9 * (1 - e), '#6F8BF2');
-  }
   function geyser(t, a) {
     const k = sort(p(t, a, a + .18)), n = Math.sin(t * 40) * 8; if (t < a) return;
     avec(() => { X.globalAlpha = .95; trace(`M236 1060C${220 + n} 700 ${200 - n} 400 ${120 + n} ${mix(1050, -60, k)}H${420 - n}C${330 + n} 400 ${290 - n} 700 268 1060Z`, '#3F60E4'); trace(`M244 1060C${236 - n} 700 ${240 + n} 400 ${210} ${mix(1050, -60, k)}H${320 + n}C${280 - n} 400 ${264} 700 260 1060Z`, '#6382F0'); });
@@ -105,7 +27,6 @@
   }
 
   // ------------------------------------------------ le téléphone (écran 700 × 1400)
-  const loupe = (x, y, s, c) => { X.strokeStyle = c; X.lineWidth = s * .18; X.beginPath(); X.arc(x, y, s * .36, 0, TAU); X.stroke(); trait(`M${x + s * .28} ${y + s * .28}L${x + s * .58} ${y + s * .58}`, c, s * .2, 'round'); };
   function chantier(t) { // un site « en construction » depuis 2014
     rect(0, 0, 700, 1400, '#F4C542'); for (const y of [170, 1010]) avec(() => { X.beginPath(); X.rect(0, y, 700, 90); X.clip(); rect(0, y, 700, 90, encre); for (let i = -2; i < 12; i++) trace(`M${i * 90 + (t * 60) % 90} ${y}h45l-60 90h-45z`, '#F4C542'); });
     mot('Site en', 350, 400, 108, encre); mot('construction', 350, 500, 108, encre);
@@ -263,7 +184,6 @@
     avec(() => { const h = Math.abs(Math.sin(u * TAU)) * 60; place(i % 2 ? 900 : 180, 1700 - h, 3.7); if (i % 2) X.scale(-1, 1); (i === 3 ? plombier : heros)({ g: [-PI * .7, -PI * .5], d: [-PI * .3, -PI * .5], bonnet: .5, cle: 0 }); });
     avec(() => { const k = p(t, 23, 23.2), s2 = mix(1.5, 1, sort(k)); X.globalAlpha = lim(k * 3); place(540, 300, s2); mot('N’importe', 0, 0, 158, encre); mot('quel métier.', 0, 152, 158, encre); });
   }
-  const LOGO = 'M32.54 49C41.07 49 47.13 43.34 47.13 35.16V30.96H33.29V36.13H40.48C40.41 40.22 37.25 42.99 32.72 42.99C27.1 42.99 23.72 38.79 23.72 32.02C23.72 25.24 27.08 21.01 32.63 21.01C36.57 21.01 39.28 23.2 40.01 26.56H46.91C46.07 19.66 39.99 15 32.43 15C23.54 15 16.87 21.5 16.87 32.02C16.87 42.19 23.21 49 32.54 49Z';
   function scene7(t) { // 26 à 30 : l'offre ; la goutte finale relance la boucle
     rect(0, 0, W, H, bleu);
     const l = (txt, y, taille, a, c = blanc) => { const k = saute(p(t, a, a + .28)); if (k > 0) avec(() => { X.beginPath(); X.rect(0, y - taille * .95, W, taille * 1.3); X.clip(); mot(txt, 540, y + (1 - k) * taille, taille, c); }); };
@@ -276,11 +196,8 @@
     avec(() => { X.fillStyle = profond; X.beginPath(); X.moveTo(0, H); for (let a = 0; a <= W; a += 20) X.lineTo(a, n + Math.sin(a / 160 + t * 2.4) * 22 + Math.sin(a / 70 - t * 3) * 7); X.lineTo(W, H); X.fill(); });
     if (t > 28.4) { goutte(790, 1380, n - 150, t, 29); goutte(790, 1380, n - 150, t, 29.5); }
   }
-  // un rideau d'eau qui balaie l'écran ; un rond qui s'ouvre
-  const iris = (t, a, z, dessous) => { const k = io(p(t, a, z)); if (k > 0) avec(() => { X.beginPath(); X.arc(540, 960, k * 1250, 0, TAU); X.clip(); dessous(); }); };
 
   function dessiner(t) {
-    X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.clearRect(0, 0, W, H);
     if (t < 4.6) scene1(t);
     else if (t < 4.95) { scene1(t); relais.getContext('2d').drawImage(tampon, 0, 0); scene2(t); X.globalAlpha = 1 - doux(p(t, 4.6, 4.95)); X.drawImage(relais, 0, 0); X.globalAlpha = 1; } // fondu : le téléphone ne bouge pas, le décor change
     else if (t < 12) scene2(t); else if (t < 16) { scene3(t); if (t < 12.35) { X.globalAlpha = 1 - doux(p(t, 12, 12.35)); rect(0, 0, W, H, bleu); X.globalAlpha = 1; } }
@@ -289,9 +206,5 @@
     if (t >= 17.7 && t < 20) { claque(t, ['0 h 12.'], 17.72, 18.45, 430, 236); claque(t, ['Réglé.'], 18.5, 19.55, 430, 250); }
     const flash = [[2, .12], [16, .16], [23, .1], [26, .14]].reduce((s, [a, d]) => s + (t >= a ? 1 - p(t, a, a + d) : 0), 0); if (flash > 0) { X.globalAlpha = flash * .75; rect(0, 0, W, H, blanc); X.globalAlpha = 1; }
   }
-  // flou de mouvement : la moyenne de n dessins répartis sur une demi-image
-  window.render = (t, n = 1) => { for (let i = 0; i < n; i++) { let u = t + i / n / 60; if (Math.floor(u * 2) !== Math.floor(t * 2)) u = t; dessiner(u % TOTAL); final.globalAlpha = 1 / (i + 1); final.drawImage(tampon, 0, 0); } final.globalAlpha = 1; };
-  window.image = (t, n) => { window.render(t, n); return cv.toDataURL('image/jpeg', .96).slice(23); };
-  window.TOTAL = TOTAL;
-  Promise.all(['700 50px ID', '500 50px Inter', '600 50px Inter', '700 50px Fraunces', '400 50px Serif', '400 50px Instrument'].map((f) => document.fonts.load(f, 'Aé€'))).then(() => { window.render(0); window.READY = true; });
+  lecteur(dessiner, 30);
 })();

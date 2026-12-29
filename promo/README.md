@@ -19,12 +19,21 @@ CHROMIUM_PATH=… node promo/render.mjs --frames 5,12.5,41 /tmp/controle   # ima
 
 Pour changer un texte, un prix ou une durée : modifier `index.html` / `promo.js` (les instants des scènes sont dans l'objet `T`, les coupes de la musique dans `audio.py`). Les prix des films suivent le site : ils sont lus dans `assets/offres.js`, généré par `node tools/build-site.mjs` depuis `tools/content/offres.mjs`. Après un changement de prix, relancer le build puis refaire les films.
 
-## Spot vertical « Ça fuit. » (`spot/`)
+## Spots verticaux (`spot/`)
 
-Dessin animé de 30 s (1080 × 1920, 30 i/s) pour Instagram, TikTok et YouTube Shorts, conçu pour tourner en boucle. Tout est dessiné sur un canvas par `spot/spot.js` (`render(t)`, déterministe) et la bande-son est synthétisée par `spot/audio.py`. Les prix viennent de `assets/offres.js`, les dessins de métiers de `assets/apercu.js`.
+Dessins animés 1080 × 1920, 30 i/s, pour Instagram, TikTok et YouTube Shorts, conçus pour tourner en boucle.
+
+| Spot | Fichier | Durée | L'idée |
+|---|---|---|---|
+| `fuite` | `fuite.js` | 30 s | « Ça fuit. » : 23 h 47, un robinet explose |
+| `chameau` | `chameau.js` | 20 s | Le bouche-à-oreille : des gâteaux aux chameaux |
+| `ouvert` | `ouvert.js` | 20 s | « Vous êtes ouvert ? », au bain, au mariage, sur la Lune |
+| `dino` | `dino.js` | 20 s | Votre vieux site est un dinosaure : il rame, il plante |
+
+`atelier.js` contient les outils et les personnages communs ; chaque spot dessine l'instant `t`, toujours à l'identique. Les bandes-son sont synthétisées par `audio.py`. Les prix viennent de `assets/offres.js`.
 
 ```
-python3 -I promo/spot/audio.py promo/dist/ca-fuit.wav
-CHROMIUM_PATH=… node promo/spot/render.mjs promo/dist/studioglsc-ca-fuit.mp4 --audio promo/dist/ca-fuit.wav
-CHROMIUM_PATH=… node promo/spot/render.mjs --frames 2.5,9,15,24,28 planche.jpg   # images de contrôle
+python3 -I promo/spot/audio.py dino promo/dist/dino.wav
+CHROMIUM_PATH=… node promo/spot/render.mjs promo/dist/dino.mp4 --spot dino --audio promo/dist/dino.wav
+CHROMIUM_PATH=… node promo/spot/render.mjs --frames 1.7,5,9,13 planche.jpg --spot dino   # images de contrôle
 ```
