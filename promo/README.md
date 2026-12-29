@@ -40,3 +40,13 @@ CHROMIUM_PATH=… node promo/reel-coiffeur/capture.mjs
 python3 promo/reel-coiffeur/audio.py
 CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel-coiffeur.mp4 --audio promo/audio/reel-coiffeur.wav --reel reel-coiffeur
 ```
+
+### Reel n° 3 : artisan
+
+`reel-artisan/` (27 s). Aucune démo du site ne parle de plomberie : `reel-artisan/site/` est une page « concept » créée pour le film (entreprise, tarifs et avis fictifs), réalisable dans l'offre Express.
+
+```
+CHROMIUM_PATH=… node promo/reel-artisan/capture.mjs
+python3 promo/reel-artisan/audio.py
+CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel-artisan.mp4 --audio promo/audio/reel-artisan.wav --reel reel-artisan
+```

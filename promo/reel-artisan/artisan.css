@@ -1,0 +1,8 @@
+/* Reel n° 3 : complète ../reel/reel.css et ../reel-coiffeur/coiffeur.css */
+#stage > canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#liste, #fiche ul { list-style: none; } #liste { margin-top: 16px; } #liste li { padding: 17px 18px; border: 1.5px solid #e1e5ed; border-radius: 20px; margin-bottom: 10px; } #liste b { display: block; font: 600 20px/1.3 Inter; } #liste span { font: 400 16px/1.3 Inter; color: var(--muted); }
+.ann { padding: 62px 20px 12px; font: 600 16px/1.2 Inter; color: var(--muted); border-bottom: 1.5px solid #e1e5ed; } #fiche h3 { padding: 18px 20px 2px; font: 700 30px/1.15 "ID"; letter-spacing: -.02em; } #fiche .cat { padding: 0 20px 14px; font: 400 17px/1.3 Inter; } #fiche li { display: flex; justify-content: space-between; margin: 0 20px; padding: 15px 0; border-top: 1.5px solid #e8ebf3; font: 400 19px/1.2 Inter; color: var(--muted); } #fiche li b { font-weight: 600; color: #0b1220; } #fiche .bt { margin: 14px 20px; background: #0b1220; }
+.appel2 { background: linear-gradient(#26304a, #111829); color: #fff; text-align: center; } #appelOk { background: linear-gradient(#16504d, #10302f); } #appelOk .rond { background: #a9541f; }
+.onde { display: flex; gap: 7px; justify-content: center; align-items: center; height: 90px; margin-top: 26px; } .onde i { width: 8px; border-radius: 4px; background: currentColor; }
+#site { background: #10302f; } #site::before { background: #10302f; }
+#stage > #vanne { left: 340px; top: 760px; width: 400px; height: 400px; overflow: visible; } #vanne circle { fill: none; stroke: #fff; stroke-width: 34; } #vanne path { stroke: #fff; stroke-width: 24; } #vanne .moyeu { fill: #0b1220; stroke-width: 14; }
