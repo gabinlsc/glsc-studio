@@ -50,3 +50,13 @@ CHROMIUM_PATH=… node promo/reel-artisan/capture.mjs
 python3 promo/reel-artisan/audio.py
 CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel-artisan.mp4 --audio promo/audio/reel-artisan.wav --reel reel-artisan
 ```
+
+### Reel n° 4 : gîte
+
+`reel-gite/` (27,6 s), avec les écrans réels de la démo Ty Mor (gîte fictif, mention « Concept » à l'image).
+
+```
+CHROMIUM_PATH=… node promo/reel-gite/capture.mjs
+python3 promo/reel-gite/audio.py
+CHROMIUM_PATH=… node promo/reel/render.mjs promo/dist/reel-gite.mp4 --audio promo/audio/reel-gite.wav --reel reel-gite
+```
