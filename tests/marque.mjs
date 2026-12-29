@@ -24,7 +24,7 @@ ok('marque : le kit .zip contient logos, palette et règles');
 
 // couleurs : application via CSSOM, copie dans le presse-papiers
 const bg = await pg.$eval('.bk-sw-fill', (e) => getComputedStyle(e).backgroundColor); assert.equal(bg, 'rgb(36, 71, 214)'); ok('marque : pastille de couleur correcte sous CSP');
-await pg.click('.bk-sw-chip'); assert.equal(await pg.evaluate(() => navigator.clipboard.readText()), '#2447D6'); assert.match(await pg.textContent('.fx-toast'), /copiée/); ok('marque : clic sur une couleur copie son code');
+await pg.click('.bk-sw-chip'); assert.equal(await pg.evaluate(() => navigator.clipboard.readText()), '#2447D6'); assert.match(await pg.textContent('.toast'), /copiée/); ok('marque : clic sur une couleur copie son code');
 // aperçu sur fond
 await pg.click('[data-bgset="dark"]'); assert.ok((await pg.$$eval('.bk-stage', (s) => s.every((x) => x.classList.contains('dark'))))); await pg.click('[data-bgset="auto"]'); assert.ok((await pg.$$eval('.bk-stage', (s) => s.some((x) => x.classList.contains('light'))))); ok('marque : aperçu des logos sur fond');
 // essai typographique

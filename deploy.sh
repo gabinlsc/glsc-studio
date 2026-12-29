@@ -35,7 +35,7 @@ else
   curl -fsSL "https://codeload.github.com/$REPO/tar.gz/$REF" | tar -xz -C "$WORK"
   SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
 fi
-for f in "${FILES[@]}" assets/studio.css assets/studio.js assets/home.js assets/fonts/inter-400.woff2 assets/favicon.svg assets/theme-init.js assets/notfound.css assets/legal.js assets/suivi.js assets/fx.js assets/fx.css assets/brand.css assets/brand.js assets/brand/studioglsc-kit-de-marque.zip assets/video/studioglsc-complet-h.mp4 marque/index.html suivi/index.html demos/index.html demos/shared/demo.css demos/shared/demo.js demos/restaurant/index.html demos/fonts/fraunces.woff2; do
+for f in "${FILES[@]}" assets/studio.css assets/studio.js assets/rue.css assets/home.js assets/apercu.js assets/offres.js assets/pages.js assets/fonts/inter-400.woff2 assets/fonts/enseigne-restaurant.woff2 assets/favicon.svg assets/theme-init.js assets/notfound.css assets/notfound.js assets/suivi.css assets/suivi.js assets/brand.css assets/brand.js assets/brand/studioglsc-kit-de-marque.zip assets/video/studioglsc-complet-h.mp4 marque/index.html suivi/index.html demos/index.html demos/shared/demo.css demos/shared/demo.js demos/restaurant/index.html demos/fonts/fraunces.woff2; do
   [ -s "$SRC/$f" ] || die "Archive incomplète : $f manquant. Rien n'a été modifié."
 done
 ok "archive complète"
@@ -66,7 +66,7 @@ ok "fichiers en place"
 
 # ---- vérification
 if [ -z "${GLSC_SRC:-}" ] && command -v curl >/dev/null; then
-  for path in / /assets/studio.css /assets/home.js /assets/fonts/inter-400.woff2 /mentions-legales.html /blog/ /a-propos/ /demos/ /marque/ /suivi/; do
+  for path in / /assets/studio.css /assets/rue.css /assets/home.js /assets/fonts/inter-400.woff2 /mentions-legales.html /blog/ /a-propos/ /demos/ /marque/ /suivi/; do
     code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://$DOMAIN$path" || echo 000)"
     [ "$code" = 200 ] && ok "$path → 200" || { c 31 "  ✗ $path → $code"; rollback; }
   done

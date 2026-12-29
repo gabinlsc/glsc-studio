@@ -3,80 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f9">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#2447d6">
   <title>Suivi de projet · StudioGLSC</title>
   <meta name="description" content="Page privée de suivi de projet StudioGLSC : avancement, messages et dépôt de fichiers.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/assets/studio.css?v=ae4d0bea">
+  <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-display-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/studio.css?v=5295d962">
+  <link rel="stylesheet" href="/assets/suivi.css?v=fe73c668">
   <script src="/assets/theme-init.js?v=74add099"></script>
 </head>
-<body class="suivi-page">
-  <a class="skip-link" href="#contenu">Aller au contenu</a>
-  <header class="suivi-top">
-    <div class="wrap suivi-bar">
-      <a href="/" class="brand" aria-label="StudioGLSC, accueil"><span class="logo-mark" aria-hidden="true">G</span><span class="wordmark">Studio<span>GLSC</span></span></a>
-      <span class="suivi-badge">Page privée</span>
-    </div>
-  </header>
-
-  <main id="contenu" class="wrap suivi">
-    <p id="state-loading" class="muted" role="status">Chargement de votre suivi…</p>
-    <section id="state-error" class="suivi-card" hidden>
-      <h1>Ce lien ne fonctionne pas</h1>
-      <p id="error-text" class="muted"></p>
-      <p>Besoin d’aide ? Écrivez-moi à <a href="mailto:pro@glsc.fr">pro@glsc.fr</a>.</p>
-    </section>
-
-    <div id="project" hidden>
-      <p class="eyebrow">Suivi de projet</p>
-      <h1 id="p-title"></h1>
-      <p id="p-client" class="muted"></p>
-
-      <section class="suivi-card" aria-labelledby="h-steps">
-        <h2 id="h-steps">Avancement</h2>
-        <ol class="p-steps" id="p-steps"></ol>
-        <p id="p-done" class="p-done" hidden>Le projet est terminé. Merci pour votre confiance !</p>
-      </section>
-
-      <section class="suivi-card" aria-labelledby="h-msg">
-        <h2 id="h-msg">Messages</h2>
-        <div class="thread" id="thread" aria-live="polite"></div>
-        <form id="msg-form" class="msg-form">
-          <label for="msg-text" class="sr-only">Votre message</label>
-          <textarea id="msg-text" rows="3" maxlength="2000" placeholder="Écrire à Gabin…" required></textarea>
-          <div class="form-nav"><button class="btn btn-primary" type="submit" id="msg-send">Envoyer</button></div>
-          <p class="form-status" id="msg-status" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-
-      <section class="suivi-card" aria-labelledby="h-rdv">
-        <h2 id="h-rdv">Prendre rendez-vous</h2>
-        <p class="muted">Choisissez le créneau qui vous convient : le rendez-vous se déroule par visioconférence ou par téléphone.</p>
-        <ul class="rdv-list">
-          <li><a class="rdv" href="https://cal.com/studioglsc/debut-de-projet" target="_blank" rel="noopener noreferrer"><strong>Début de projet</strong><span>60 min · cadrer le projet, le contenu et le planning</span></a></li>
-          <li><a class="rdv" href="https://cal.com/studioglsc/ajustement-de-projet" target="_blank" rel="noopener noreferrer"><strong>Ajustement de projet</strong><span>45 min · revoir la première version et ajuster</span></a></li>
-          <li><a class="rdv" href="https://cal.com/studioglsc/fin-de-projet" target="_blank" rel="noopener noreferrer"><strong>Fin de projet</strong><span>60 min · valider, mise en ligne et prise en main</span></a></li>
-        </ul>
-      </section>
-
-      <section class="suivi-card" aria-labelledby="h-files">
-        <h2 id="h-files">Vos fichiers</h2>
-        <p class="muted">Textes, logo, photos… Formats acceptés : JPG, PNG, WebP, PDF, Word, Excel, LibreOffice et fichiers texte. 8 Mo par fichier.</p>
-        <label class="drop" for="file-input"><strong>Choisir des fichiers</strong><span class="muted">ou les déposer ici</span></label>
-        <input id="file-input" class="sr-only" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.odt,.ods,.txt,.md,.csv">
-        <p class="form-status" id="up-status" role="status" aria-live="polite"></p>
-        <ul class="file-list" id="files"></ul>
-      </section>
-    </div>
+<body class="suivi">
+  <a class="passer" href="#contenu">Aller au contenu</a>
+  <header class="barre" id="header"><nav class="wrap" aria-label="Principal">
+    <a class="logo" href="/" aria-label="StudioGLSC, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFFFFF"/><path d="M32.54 49C41.07 49 47.13 43.34 47.13 35.16V30.96H33.29V36.13H40.48C40.41 40.22 37.25 42.99 32.72 42.99C27.1 42.99 23.72 38.79 23.72 32.02C23.72 25.24 27.08 21.01 32.63 21.01C36.57 21.01 39.28 23.2 40.01 26.56H46.91C46.07 19.66 39.99 15 32.43 15C23.54 15 16.87 21.5 16.87 32.02C16.87 42.19 23.21 49 32.54 49Z" fill="#2447D6"/></svg><span>StudioGLSC</span></a>
+    <div class="liens" id="desktop-nav"><a href="/demos/">Démos</a><a href="/#offres">Tarifs</a><a href="/sites-pour/">Métiers</a><a href="/blog/">Journal</a><a href="/a-propos/">Qui je suis</a><a class="tel" href="tel:+33767204424">07 67 20 44 24</a></div>
+    <div class="pouce"><a class="btn btn-blanc" href="tel:+33767204424">Appeler</a><button class="btn btn-trait" type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu">Menu</button></div>
+    <div class="menu" id="mobile-menu" hidden><a href="/demos/">Démos</a><a href="/#offres">Tarifs</a><a href="/sites-pour/">Métiers</a><a href="/blog/">Journal</a><a href="/a-propos/">Qui je suis</a></div>
+  </nav></header>
+  <main id="contenu">
+<div class="haut etat" id="state-loading"><p class="wrap" role="status">Chargement de votre chantier…</p></div>
+<section class="haut etat" id="state-error" hidden><div class="wrap"><h1>Ce lien ne fonctionne pas.</h1><p class="chapeau" id="error-text"></p><p class="chapeau">Besoin d’aide ? Écrivez-moi à <a href="mailto:pro@glsc.fr">pro@glsc.fr</a>.</p></div></section>
+<div id="project" hidden>
+<section class="haut"><div class="wrap duo bas moi"><div class="texte"><p class="qui"><strong id="p-title"></strong><span id="p-client"></span></p><h1 id="p-phase">Votre chantier</h1><p class="chapeau" id="p-texte"></p><ol class="p-steps" id="p-steps" aria-label="Avancement"></ol><p id="p-done" class="p-done" hidden>Le projet est terminé. Merci pour votre confiance !</p></div><div class="large"><svg id="chantier" class="chantier" role="img" aria-label="Votre chantier" viewBox="0 0 700 440"><g class="ch-plan"><path d="M110 420V210L300 90L490 210V420M110 210H490M160 260H330V380H160ZM380 420V270H450V420" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="12 10"/></g><g class="ch-murs"><rect x="110" y="205" width="380" height="215" fill="#FFFFFF"/><rect x="160" y="270" width="180" height="110" fill="#A9BAF3"/><rect x="385" y="280" width="70" height="140" fill="#A9BAF3"/></g><g class="ch-toit"><path d="M80 215L300 70L520 215Z" fill="#0B1220"/><rect x="130" y="222" width="340" height="38" fill="#2447D6" stroke="#0B1220" stroke-width="4"/><text id="ch-enseigne" x="300" y="249" text-anchor="middle" class="mot-titre" font-size="25" fill="#FFFFFF">Votre site</text><rect x="160" y="270" width="180" height="110" fill="#2447D6" stroke="#0B1220" stroke-width="7"/><path d="M178 296h90v14h-90zM178 322h130v8H178zM178 342h54v20h-54z" fill="#FFFFFF"/><rect x="385" y="280" width="70" height="140" fill="#2447D6" stroke="#0B1220" stroke-width="7"/></g><g class="ch-echafaud"><path d="M70 420V90M530 420V90M70 170H530M70 280H530M70 90L300 170M530 90L300 170" fill="none" stroke="#D9A441" stroke-width="10"/></g><path d="M0 424H700" fill="none" stroke="#0B1220" stroke-width="12"/><g transform="translate(570 306) scale(.82)"><g><path d="M35 84V132h9" fill="none" stroke="#0B1220" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g><g><path d="M35 84V132h9" fill="none" stroke="#0B1220" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M20 92L24 46C25 36 45 36 46 46L50 92Z" fill="#D9A441"/><circle cx="36" cy="22" r="13" fill="#E9B48C"/><path d="M22 24C20 6 48 2 50 17C42 15 34 14 30 20L28 30Z" fill="#0B1220"/></g></svg></div></div><div class="sol"></div></section>
+<div class="section wrap duo"><section class="large" aria-labelledby="h-msg"><h2 id="h-msg">On en parle ici</h2><div class="thread" id="thread" aria-live="polite"></div>
+<form id="msg-form" class="champ"><label for="msg-text">Votre message</label><textarea id="msg-text" rows="3" maxlength="2000" required></textarea><button class="btn btn-bleu" type="submit" id="msg-send">Envoyer</button><p class="etat-envoi" id="msg-status" role="status"></p></form></section>
+<section aria-labelledby="h-files"><h2 id="h-files">Déposer vos fichiers</h2><input id="file-input" class="sr-only" type="file" multiple aria-describedby="formats" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.odt,.ods,.txt,.md,.csv"><label class="drop" for="file-input"><svg viewBox="0 0 92 70" aria-hidden="true"><path d="M6 24H86V70H6Z" fill="#D9A441"/><path d="M6 24H86M46 24V44" fill="none" stroke="#0B1220" stroke-width="5"/><path d="M46 0V16M38 9l8 8l8-8" fill="none" stroke="#2447D6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Choisir des fichiers</strong><span>ou les déposer ici</span></label><p class="discret" id="formats">Textes, logo, photos. JPG, PNG, WebP, PDF, Word, Excel, LibreOffice et fichiers texte, 8 Mo par fichier.</p><p class="etat-envoi" id="up-status" role="status"></p><ul class="fichiers" id="files"></ul></section></div>
+<section class="pale" aria-labelledby="h-rdv"><div class="wrap"><h2 id="h-rdv">Se parler de vive voix</h2><p class="chapeau">Par téléphone ou en visio, au créneau qui vous va.</p><ul class="rendez-vous"><li><strong>Début de projet</strong><span>60 minutes. Cadrer le projet, le contenu et le planning.</span><a class="btn btn-contour rdv" href="https://cal.com/studioglsc/debut-de-projet" target="_blank" rel="noopener noreferrer" aria-label="Choisir un créneau : début de projet">Choisir un créneau</a></li><li><strong>Ajustement</strong><span>45 minutes. Revoir la première version et ajuster.</span><a class="btn btn-contour rdv" href="https://cal.com/studioglsc/ajustement-de-projet" target="_blank" rel="noopener noreferrer" aria-label="Choisir un créneau : ajustement">Choisir un créneau</a></li><li><strong>Fin de projet</strong><span>60 minutes. Valider, mettre en ligne et prendre en main.</span><a class="btn btn-contour rdv" href="https://cal.com/studioglsc/fin-de-projet" target="_blank" rel="noopener noreferrer" aria-label="Choisir un créneau : fin de projet">Choisir un créneau</a></li></ul></div></section>
+</div>
+<p class="wrap discret prive">Cette page est privée : ne partagez pas son adresse. Vos messages et fichiers ne sont lus que par Gabin Lescoat et conservés le temps du projet (voir les <a href="/mentions-legales.html#donnees">mentions légales</a>).</p>
   </main>
-
-  <footer class="suivi-foot">
-    <div class="wrap"><p>Cette page est privée : ne partagez pas son adresse. Vos messages et fichiers ne sont lus que par Gabin Lescoat et conservés le temps du projet (voir les <a href="/mentions-legales.html#donnees">mentions légales</a>).</p></div>
-  </footer>
-  <script src="/assets/suivi.js?v=861472fb" defer></script>
+  <section class="fin seul"><div class="lointain" aria-hidden="true"><svg viewBox="0 0 2400 300" aria-hidden="true" preserveAspectRatio="xMinYMax slice"><path d="M0 300V190L60 140L120 190V160H200V120L250 90L300 120V200H380L440 150L500 200V170H560V110H572L600 10L628 110H640V170H760L820 120L880 170V210H960V150H1060V180L1120 130L1180 180V140H1260L1310 100L1360 140V200H1460L1520 150L1580 200V160H1680V120H1740V170L1800 130L1860 170V200H1960L2020 140L2080 200V170H2200L2260 120L2320 170V300Z" fill="#0B1220"/></svg></div><div class="wrap">
+    
+    <footer class="pied">
+      <div class="colonnes"><div><p>Le studio</p><ul><li><a href="/demos/">Les démos</a></li><li><a href="/#offres">Les tarifs</a></li><li><a href="/blog/">Le journal</a></li><li><a href="/a-propos/">Qui je suis</a></li><li><a href="/marque/">Kit de marque</a></li></ul></div><div><p>Votre métier</p><ul><li><a href="/sites-pour/artisans-btp/">Artisans &amp; BTP</a></li><li><a href="/sites-pour/commercants/">Commerçants</a></li><li><a href="/sites-pour/restauration/">Restauration</a></li><li><a href="/sites-pour/sante-bien-etre/">Santé &amp; bien-être</a></li><li><a href="/sites-pour/beaute/">Beauté &amp; coiffure</a></li><li><a href="/sites-pour/associations-clubs/">Associations &amp; clubs</a></li><li><a href="/sites-pour/">Un autre métier</a></li></ul></div><div><p>Votre ville</p><ul><li><a href="/creation-site-web/rennes/">Rennes</a></li><li><a href="/creation-site-web/lorient/">Lorient</a></li><li><a href="/creation-site-web/vannes/">Vannes</a></li><li><a href="/creation-site-web/quimper/">Quimper</a></li><li><a href="/creation-site-web/brest/">Brest</a></li><li><a href="/creation-site-web/saint-brieuc/">Saint-Brieuc</a></li><li><a href="/creation-site-web/">Ailleurs en Bretagne</a></li></ul></div><div><p>Les papiers</p><ul><li><a href="/cgv.html">Conditions de vente</a></li><li><a href="/cgu.html">Conditions d’utilisation</a></li><li><a href="/mentions-legales.html">Mentions légales</a></li></ul></div></div>
+      <div class="mentions"><p>StudioGLSC, Gabin Lescoat, entrepreneur individuel. SIREN 132 216 086. TVA non applicable, art. 293 B du CGI.</p><button type="button" id="theme-toggle" hidden>Éteindre la lumière</button></div>
+    </footer>
+  </div></section>
+  <script src="/assets/studio.js?v=af2db0fd" defer></script>
+  <script src="/assets/suivi.js?v=b047eabf" defer></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ export const VILLES = [
     slug: 'lorient', name: 'Lorient', dept: 'Morbihan',
     intro: 'Lorient vit au rythme de sa rade, de son port et de ses événements : le Festival Interceltique en été, la Cité de la voile, une vie nocturne et des artisans très présents sur le bassin.',
     sectors: ['Artisans du bâtiment du pays de Lorient', 'Restauration et tourisme autour de la rade', 'Commerces de proximité', 'Vie nocturne et événements'],
-    local: 'Avec une activité très marquée par les saisons et les événements, un site qui affiche clairement les périodes d’ouverture et les horaires évite des appels inutiles. Mes deux concepts démo, Club56 pour la vie nocturne et Breizh Étanchéité pour un artisan du Morbihan, ont été imaginés pour des activités comme celles du bassin lorientais ; ce sont des maquettes, pas des projets clients.',
+    local: 'Avec une activité très marquée par les saisons et les événements, un site qui affiche clairement les périodes d’ouverture et les horaires évite des appels inutiles. Mes deux concepts démo, Quai 56 pour la vie nocturne et Atelier Le Goff pour un artisan du Morbihan, ont été imaginés pour des activités comme celles du bassin lorientais ; ce sont des maquettes, pas des projets clients.',
     faq: ['Mon activité est saisonnière : comment est-ce géré ?', 'On prévoit un encart de dates d’ouverture et un message clair hors saison. Les mises à jour sont faites sur demande, ou incluses dans les abonnements Sérénité Plus et Croissance (heures de modifications chaque mois).'],
   },
   {
@@ -44,3 +44,11 @@ export const VILLES = [
     faq: ['Je suis seul(e) et je n’ai jamais eu de site : par où commencer ?', 'Par la page unique : activité, coordonnées, quelques photos et un moyen de vous joindre. Le premier échange est gratuit et sans engagement pour cadrer l’essentiel.'],
   },
 ];
+
+// La page /creation-site-web/ : pour tous ceux qui ne sont pas dans une des villes ci-dessus.
+export const AILLEURS = {
+  intro: 'Ploërmel, Morlaix, Fougères, une île ou un lieu-dit : je travaille par téléphone, WhatsApp et e-mail. L’endroit où vous êtes ne change ni le délai, ni le prix.',
+  sectors: ['Artisans qui couvrent plusieurs communes', 'Gîtes et chambres d’hôtes', 'Producteurs et vente directe', 'Commerces de bourg'],
+  local: 'Hors des grandes villes, vos clients tapent le nom de leur commune, pas celui de la vôtre. Le site liste donc les endroits où vous allez vraiment.',
+  faq: ['Il faudra se voir ?', 'Non. Un appel suffit pour démarrer, et la première version arrive par e-mail avec un lien à ouvrir sur votre téléphone.'],
+};
