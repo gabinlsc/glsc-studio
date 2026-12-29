@@ -1,5 +1,5 @@
 /* Atelier commun aux spots verticaux (1080 × 1920) : temps, crayon, personnages, eau, téléphone, carte de fin.
-   Chaque spot (fuite.js, chameau.js, ouvert.js, dino.js) dessine l'instant t avec ces outils, toujours à l'identique. 120 à la minute : un temps = 0,5 s. */
+   Chaque spot (un fichier par spot, liste dans promo/README.md) dessine l'instant t avec ces outils, toujours à l'identique. 120 à la minute : un temps = 0,5 s. */
 'use strict';
 const cv = document.getElementById('c'), final = cv.getContext('2d');
 const tampon = document.createElement('canvas'); tampon.width = 1080; tampon.height = 1920; const relais = document.createElement('canvas'); relais.width = 1080; relais.height = 1920; const X = tampon.getContext('2d');
@@ -170,6 +170,32 @@ function fin(t, a, mascotte) { // 4 s : l'offre, l'adresse, et la mascotte du sp
 }
 const eclat = (t, liste) => { const f = liste.reduce((s, [a, d]) => s + (t >= a ? 1 - p(t, a, a + d) : 0), 0); if (f > 0) { X.globalAlpha = f * .7; rect(-60, -60, W + 120, H + 120, blanc); X.globalAlpha = 1; } };
 const rayons = (t, c1, c2, y = 1100) => { rect(0, 0, W, H, c1); avec(() => { place(540, y, 1, t * .25); for (let i = 0; i < 12; i++) avec(() => { X.rotate(i * TAU / 12); trace('M0 0L-190 -1700H190Z', c2); }); }); };
+
+// ------------------------------------------------ raccourcis des spots courts
+const large = (txt, tl) => { X.font = `700 ${tl}px ID`; X.letterSpacing = -.04 * tl + 'px'; return X.measureText(txt).width; };
+// titre ajusté à la largeur de l'écran
+const titre = (t, l, a, z, y = 330, taille = 190, c = blanc) => { const m = Math.max(...l.map((x) => large(x, 100))); claque(t, l, a, z, y, Math.min(taille, 96000 / m), c); };
+// réplique : bulle à la bonne taille, de a à z ; (px, py) = la bouche, y = le milieu de la bulle
+function dit(t, l, a, z, px, py, y, tl = 110, fond = blanc, c = encre, x = px) {
+  if (t < a || t > z) return; const w = Math.max(280, Math.max(...l.map((q) => large(q, tl))) + 110); parle(lim(x, w / 2 + 36, W - w / 2 - 36), y, w, l.length * tl * 1.04 + 76, px, py, saute(p(t, a, a + .22)) * (1 - entre(p(t, z - .12, z))), l.map((q) => [q, tl]), fond, c);
+}
+const nuage = (x, y, s = 1, c = blanc) => avec(() => { place(x, y, s); rond(-60, 0, 44, c); rond(0, -22, 60, c); rond(66, 0, 42, c); rect(-60, 0, 126, 44, c, 20); });
+const etoiles = (n, h = H) => { for (let i = 0; i < n; i++) rond(hasard(i) * W, hasard(i * 3) * h, 2 + 4 * hasard(i * 7), blanc); };
+// une devanture : repère au milieu du bas, 640 de large, environ 1 000 de haut ; { nom, c, mur, police, jambes, ferme, dessin }
+function echoppe(o = {}) {
+  const c = o.c || '#C2416F', nuit2 = o.nuit;
+  if (o.jambes !== undefined) for (const s of [-1, 1]) { const k = Math.sin(o.jambes + (s > 0 ? PI : 0)); trait(`M${s * 120} -20Q${s * 120 + k * 90} 90 ${s * 120 + k * 60} 190h54`, encre, 46, 'round'); }
+  rect(-320, -960, 640, 960, o.mur || '#FBD3E0'); rect(-350, -1000, 700, 50, encre); rect(-280, -900, 560, 160, blanc); mot(o.nom || 'Boutique', 0, -788, Math.min(108, 48000 / (large(o.nom || 'Boutique', 100) || 1)), c, { f: o.police || 'Fraunces', g: 700, l: -.02 });
+  rect(-270, -560, 330, 420, nuit2 ? '#26346F' : '#CFE0FF'); if (o.dessin) avec(() => { place(-105, -260, 1); o.dessin(); }); rect(100, -560, 170, 560, c); rect(124, -530, 122, 260, nuit2 ? '#26346F' : '#FFE9B8'); rond(246, -210, 9, or);
+  for (let q = 0; q < 8; q++) { X.fillStyle = q % 2 ? c : blanc; X.beginPath(); X.rect(-320 + q * 80, -690, 80, 70); X.arc(-280 + q * 80, -620, 40, 0, PI); X.fill(); } rect(-320, -704, 640, 18, encre);
+  if (o.ferme) avec(() => { place(185, -400, 1, o.ferme === 1 ? 0 : o.ferme); trait('M-50 -34L0 -84L50 -34', encre, 5); rect(-88, -40, 176, 84, encre, 12); mot('FERMÉ', 0, 18, 50, '#FF8A7A', { l: -.02 }); });
+}
+const pain = () => { trait('M-60 30L60 -30', '#C98A4B', 44, 'round'); for (let i = -1; i < 2; i++) trait(`M${i * 36 - 10} ${-i * 18 - 14}l20 28`, '#F2C88A', 7, 'round'); };
+const croissant = () => { trace('M-90 40C-90 -60 90 -60 90 40C60 10 40 4 30 14C10 0 -10 0 -30 14C-40 4 -60 10 -90 40Z', '#D9943F'); trait('M-34 -26L-30 14M34 -26L30 14M-64 -4L-54 18M64 -4L54 18', '#A8651F', 7, 'round'); };
+const cafe = () => { rect(-60, -50, 100, 100, blanc, 14); X.strokeStyle = blanc; X.lineWidth = 16; X.beginPath(); X.arc(46, 0, 26, -PI / 2, PI / 2); X.stroke(); rect(-60, -50, 100, 22, '#7A4B1E', 8); };
+// un site propre dans un téléphone : t0 = arrivée ; f(e) dessine le contenu, e(i) fait entrer la ligne i
+const montre = (t, a, f, y = 1220, s = .84) => { const k = saute(p(t, a, a + .38)); avec(() => { place(540, y + (1 - k) * 1300, s, Math.sin(t * 2) * .012); cadre(() => f((i) => { const q = sort(p(t, a + .3 + i * .1, a + .55 + i * .1)); X.globalAlpha = q; X.translate(0, (1 - q) * 70); })); }); };
+const pouce = (t, a, x, y) => { const k = io(p(t, a - .4, a)), q = p(t, a, a + .5); avec(() => { place(mix(x + 700, x, k), mix(y + 900, y, k)); trait('M40 60L620 760', peau, 150, 'round'); rond(16, 26, 36, '#F4CDB0'); }); if (t > a && q < 1) { X.strokeStyle = blanc; X.lineWidth = 14 * (1 - q); X.beginPath(); X.arc(x, y, 60 + q * 380, 0, TAU); X.stroke(); } };
 
 // flou de mouvement : la moyenne de n dessins répartis sur une demi-image
 function lecteur(dessiner, duree) {

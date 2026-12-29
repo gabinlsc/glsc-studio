@@ -1,5 +1,5 @@
 // Rendu d'un spot vertical : images dessinées dans Chromium, réparties sur plusieurs navigateurs, assemblées par ffmpeg.
-//   CHROMIUM_PATH=… node promo/spot/render.mjs sortie.mp4 [--spot fuite|chameau|ouvert|dino] [--audio bande.wav] [--fps 30]
+//   CHROMIUM_PATH=… node promo/spot/render.mjs sortie.mp4 [--spot nom] [--audio bande.wav] [--fps 30]
 //   CHROMIUM_PATH=… node promo/spot/render.mjs --frames 1,5,9.5 planche.jpg [--spot …]     (images fixes de contrôle)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

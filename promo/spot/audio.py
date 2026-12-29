@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bandes-son des spots : tout est synthétisé (numpy), aucun échantillon, aucune musique sous licence.
-   120 à la minute, stéréo 48 kHz.  python3 -I promo/spot/audio.py fuite|chameau|ouvert|dino sortie.wav"""
+   120 à la minute, stéréo 48 kHz.  python3 -I promo/spot/audio.py fuite|chameau|ouvert|dino|cookies|neveu|pigeon|alien|camion|voyante|chat|escargot|yeti|fantome sortie.wav"""
 import sys, wave, numpy as np
-SR = 48000; SPOT = sys.argv[1]; DUR = 30.0 if SPOT == 'fuite' else 20.0; N = int(SR * DUR); T = 0.5
+SR = 48000; SPOT = sys.argv[1]; DUR = {'fuite': 30.0, 'chameau': 20.0, 'ouvert': 20.0, 'dino': 20.0, 'alien': 19.0, 'chat': 17.5, 'escargot': 19.0, 'yeti': 18.5}.get(SPOT, 18.0); N = int(SR * DUR); T = 0.5
 rng = np.random.default_rng(3)
 pistes = {k: np.zeros((N, 2)) for k in ('batterie', 'basse', 'accords', 'air', 'effets')}
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -253,8 +253,147 @@ def dino():
     carte(16, 41)
     for i in range(4): pose('effets', pas(100), 16.75 + i * .5, .3, -.5 + i * .2)
 
-{'fuite': fuite, 'chameau': chameau, 'ouvert': ouvert, 'dino': dino}[SPOT]()
-FETE = {'fuite': (18, 28), 'chameau': (12.5, 18.5), 'ouvert': (12.5, 18.5), 'dino': (14, 18.5)}[SPOT]; NOYE = [10.8, 12, 15.85, 16] if SPOT == 'fuite' else [97, 98, 99, 100]
+# ================ les dix spots courts : accompagnements types, répliques en charabia, bruitages
+def syllabes(txt):
+    out = ''; txt = txt.lower().replace('’', '').replace("'", ''); i = 0
+    while i < len(txt):
+        for s, v in (('eau', 'o'), ('ou', 'u'), ('au', 'o'), ('oi', 'a'), ('ai', 'e'), ('ei', 'e'), ('eu', 'e'), ('on', 'o'), ('an', 'a'), ('en', 'a'), ('in', 'e'), ('un', 'e'), ('ui', 'i')):
+            if txt.startswith(s, i): out += v; i += len(s); break
+        else:
+            c = txt[i]; v = {'a': 'a', 'à': 'a', 'e': 'e', 'é': 'e', 'è': 'e', 'ê': 'e', 'i': 'i', 'o': 'o', 'ô': 'o', 'u': 'y', 'y': 'i'}.get(c, ' ' if c == ' ' else '')
+            if c == 'e' and (i + 1 == len(txt) or txt[i + 1] in ' .,?!s…'): v = ''
+            out += v; i += 1
+    return ' '.join(out.split()) or 'e'
+def cause(a, txt, f0=170, gain=.8, pan=0.0, vite=.1, **k):
+    if txt.rstrip().endswith('?'): k.setdefault('monte', .6)
+    pose('air', voix(syllabes(txt), f0, vite, **k), a, gain, pan)
+MIN = lambda r: [(r, [r + 24, r + 27, r + 31, r + 34]), (r - 4, [r + 20, r + 24, r + 27, r + 32]), (r + 3, [r + 27, r + 31, r + 34, r + 39]), (r - 2, [r + 22, r + 26, r + 29, r + 34])]
+MAJ = lambda r: [(r, [r + 24, r + 28, r + 31, r + 35]), (r - 3, [r + 21, r + 24, r + 28, r + 31]), (r + 5, [r + 29, r + 33, r + 36, r + 40]), (r + 7, [r + 31, r + 35, r + 38, r + 41])]
+def melodie(debut, fin, suite, graine):  # un air à partir des notes des accords, toujours le même pour une graine donnée
+    g = np.random.default_rng(graine); RY = [(0, .5, .75, 1.25), (0, .25, .75, 1, 1.5), (0, .5, 1, 1.25, 1.5), (0, .25, .5, 1, 1.25, 1.75)]; motif = RY[g.integers(4)], RY[g.integers(4)]; pas_ = g.integers(0, 4, 8); out = []
+    for m in range(int(np.ceil((fin - debut) / 2))):
+        notes = suite[m % len(suite)][1]
+        for i, d in enumerate(motif[m % 2]):
+            a = debut + m * 2 + d
+            if a < fin: n = notes[(pas_[i] + (m // 2 if i == 3 else 0)) % 4] + 12; out.append((a, n - 12 if n > 93 else n))
+    return out
+def final(debut, carton, r, majeur=True, graine=1, brillant=.5):
+    s = (MAJ if majeur else MIN)(r); fete(debut, carton + 2.5, s, melodie(debut, carton + 2.5, s, graine), brillant); carte(carton, r); globals().update(FETE_=(debut, carton + 2.5))
+def groove(a0, a1, genre, r, monte=0):
+    n = int(round((a1 - a0) / (T / 2)))
+    for k in range(n):
+        a = a0 + k * T / 2; q = r + (monte * (k // 8)); pair = k % 2 == 0
+        if genre == 'jazz':  # contrebasse qui marche, balais, doigts
+            if pair: pose('basse', pizz([0, 3, 7, 10, 12, 10, 7, 5][(k // 2) % 8] + q, .42), a, 1.1)
+            pose('batterie', charley(), a + (0 if pair else .04), .3 if k % 4 == 2 else .16, .3)
+            if k % 4 == 2: pose('batterie', claquement(), a, .75, -.2)
+            if k % 8 in (3, 6): pose('accords', cuivre([q + 24, q + 27, q + 31, q + 34], .14), a, .45, -.2)
+        elif genre == 'bossa':
+            if k % 8 in (0, 3, 4, 7): pose('basse', pizz(q + (0 if k % 8 < 4 else 7), .4), a, 1.1)
+            pose('batterie', charley(), a, .3 if pair else .18, .3)
+            if k % 8 in (0, 3, 6): pose('batterie', sabot(1500), a, .3, -.3)
+            if k % 8 in (1, 4, 6): pose('accords', sum(pizz(q + x, .3) for x in (24, 28, 31, 35)), a, .42, .2)
+        elif genre == 'marche':
+            if k % 4 == 0: pose('basse', tuba(q + (0 if k % 8 == 0 else 7), .26), a, .85); pose('batterie', kick(), a, .8)
+            if k % 4 == 2: pose('accords', sum(pizz(q + x, .18) for x in (24, 28, 31)), a, .6, .2); pose('batterie', clap(), a, .4)
+            if not pair: pose('batterie', charley(), a, .2, .2)
+        elif genre == 'suspense':
+            if k % 8 in (0, 1, 3, 6): pose('basse', pizz(q + [0, 0, 1, 3][(0, 1, 3, 6).index(k % 8)], .3), a, .9)
+            if k % 4 == 0: pose('batterie', kick(), a, .4)
+            if not pair: pose('batterie', charley(), a, .1, .4)
+        elif genre == 'electro':
+            pose('accords', touche(q + 24 + [0, 7, 12, 15, 19, 15, 12, 7][k % 8], .3), a, .42, .5 if pair else -.5); pose('accords', touche(q + 36 + [0, 7, 12, 15][k % 4], .2), a + T / 4, .2)
+            pose('basse', basse(q, .2), a, .55); (pair and pose('batterie', kick(), a, .85)); (k % 4 == 2 and pose('batterie', clap(), a, .5)); pose('batterie', charley(not pair), a, .2)
+        elif genre == 'sport':
+            pose('basse', basse(q - 12 + (12 if k % 4 == 3 else 0), .2), a, .55); (pair and pose('batterie', kick(), a, .85)); (k % 4 == 2 and pose('batterie', clap(), a, .75)); pose('batterie', charley(), a, .28)
+            if k % 8 in (0, 3): pose('accords', cuivre([q + 24, q + 31, q + 36], .22, 1.6), a, .55)
+def scie(notes, d=.5):  # scie musicale, un peu fantomatique
+    f = np.repeat([hz(m) for m in notes], int(d * SR)); k = int(.09 * SR); f = np.convolve(np.pad(f, (k, k), 'edge'), np.ones(k) / k, 'same')[k:-k]; t = np.arange(len(f)) / SR; return fondu(chirp(f * (1 + .012 * np.sin(2 * np.pi * 5.5 * t))) + .15 * chirp(f * 2), .08, .25)
+def miaou(f=520, d=.55): u = np.linspace(0, 1, int(d * SR)); p_ = f * (1 + .5 * np.sin(np.pi * u ** .7)); ph = np.cumsum(p_) / SR; s = 2 * (ph % 1) - 1; return fondu(bande(s, 500, 2600) * np.sin(np.pi * u) ** .5, .03, .1)
+def roucoule(): t = tps(.55); return fondu(chirp(290 + 60 * np.sin(2 * np.pi * 3 * t)) * (.6 + .4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / .55) ** .6, .03, .1)
+def moteur(d, f=52): t = tps(d); ph = f * t + .3 * np.sin(2 * np.pi * 1.3 * t); return fondu(bande(np.tanh(2 * sum(np.sin(2 * np.pi * ph * h) / h for h in range(1, 7))) + .3 * bruit(d), 40, 420), .2, .3)
+def klaxon(): t = tps(.42); s = sum(np.tanh(3 * np.sin(2 * np.pi * f * t)) for f in (370, 466)); return fondu(bande(s, 250, 3200) * .5, .01, .05)
+def clochette(): return touche(88, 1.0) + np.pad(touche(84, .85), (int(.15 * SR), 0))[:int(1.0 * SR)]
+def foule_(d=1.4): return fondu(sum(np.pad(voix('aeaoae', 150 + 35 * i, .16 + .012 * i, .3), (int(i * .02 * SR), 2 * SR))[:int(d * SR)] for i in range(8)) * .3 + bande(bruit(d), 600, 3500) * .3, .08, .4)
+def applaudit(d=1.6): t = tps(d); g = np.zeros(len(t)); [g.__setitem__(slice(j, j + 500), g[j:j + 500] + np.exp(-np.arange(len(g[j:j + 500])) / 90)) for j in rng.integers(0, len(t), int(d * 90))]; return fondu(bande(bruit(d), 900, 5000) * np.minimum(g, 2), .1, .5)
+def boing(): t = tps(.45); return chirp(180 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 6) + 160 * t) * np.exp(-t * 7)
+def choc(f=140): t = tps(.3); return np.tanh(2 * chirp(f * .5 + f * np.exp(-t * 30)) * np.exp(-t * 13)) + .7 * bande(bruit(.3), 300, 3000) * np.exp(-t * 40)
+def verre(): return sum(np.pad(touche(m, .5), (int(i * .035 * SR), SR))[:int(.8 * SR)] for i, m in enumerate((97, 92, 101, 95, 99))) * .4 + np.pad(bande(bruit(.2), 4000, 14000) * np.exp(-tps(.2) * 25), (0, int(.8 * SR) - int(.2 * SR)))
+def frappe(a0, a1, pas_=.09, gain=.4): [pose('air', bande(bruit(.03), 1800, 6000) * np.exp(-tps(.03) * 160), a, gain * rng.uniform(.6, 1), .15) for a in np.arange(a0, a1, pas_)]
+def coup(a, notes, g=.8, d=.3): pose('accords', cuivre(notes, d, 1.6), a, g); pose('batterie', kick(), a, .8)
+def zip_(a, g=.45): pose('effets', souffle(.3, 800, 9000, .5), a - .1, g)
+
+def cookies():
+    groove(0, 5.5, 'bossa', 41); groove(5.5, 9, 'sport', 41, 1); pose('effets', clochette(), 2.4, .45, .5); [pose('effets', sabot(400 + 60 * (i % 2)), .1 + i * .24, .3) for i in range(9)]
+    pose('effets', boing(), 2.55, .5, .3); cause(3.02, 'Acceptez-vous les cookies ?', 250, .8, .3); cause(4.27, 'Euh oui ?', 140, .8, -.3)
+    for i, a in enumerate((5.5, 6, 6.5, 7, 7.25, 7.5, 7.75)): zip_(a, .5); pose('effets', choc(150 + 20 * i), a + .08, .6, (-.4, .4)[i % 2]); pose('effets', touche(84 + i * 2, .25), a + .08, .4)
+    pose('effets', foule_(1.2), 7.7, .3); [pose('effets', sabot(500), 9 + i * .09, .5, .4 - i * .1) for i in range(6)]; pose('effets', choc(90), 9.6, .9); cause(9.7, 'Attendez ! Ne partez pas !', 300, .9, -.3, .085); pose('effets', rate(), 10.5, .35); coup(9.6, [53, 56, 59, 62], .8)
+    cause(11.3, 'Bonjour.', 235, .8, .3); cause(12.05, 'Merci.', 140, .8, -.3); final(11, 14, 41, True, 11); pose('effets', boing(), 14.6, .3); cause(17.02, 'Un cookie ?', 250, .8, -.2)
+
+def neveu():
+    for i, (a, b, r) in enumerate(((0, 2.5, 41), (2.5, 4.5, 41), (4.5, 6.5, 40), (6.5, 8.5, 38))): groove(a, b, 'jazz', r); (i and pose('effets', touche(96, 1.2), a, .35)); (i and zip_(a, .6))
+    frappe(.1, 8.3, .11, .28); [pose('effets', claquement(), 2.5 + i * .5, .18, .5) for i in range(16)]
+    cause(.15, 'Mon neveu va me faire le site.', 130, .85, .3); cause(2.95, 'C’est presque fini.', 200, .85, -.3); cause(4.95, 'Presque fini.', 160, .85, -.3, .12); cause(6.95, 'Presque', 125, .9, -.3, .2, rauque=.2); [pose('effets', choc(300), 7.1 + i * .7, .3, .4) for i in range(2)]
+    g = bande(bruit(2), 150, 700); pose('effets', fondu(g * (.6 + .4 * np.sin(2 * np.pi * .8 * tps(2))), .1, .2), 8.5, .6); pose('air', scie([69, 68, 65, 62], .45), 8.55, .22); cause(8.98, 'presque', 92, 1.0, -.3, .28, rauque=.5); [pose('effets', sabot(1500 + 200 * (i % 3)), 9.9 + i * .08, .35) for i in range(5)]
+    pose('effets', souffle(.7, 400, 9000, .97), 9.85, .5); final(10.5, 14, 43, True, 21); pose('effets', touche(91, .8), 10.9, .4); cause(17.05, 'Presque fini !', 210, .85, .3)
+
+def pigeon():
+    groove(0, 3.5, 'marche', 41); pose('air', roucoule(), .3, .5); pose('air', roucoule(), 1.2, .5); [pose('effets', bande(bruit(.07), 400, 3000) * np.sin(np.pi * tps(.07) / .07), 2 + i * .1, .5, -.3 + i * .05) for i in range(15)]
+    pose('effets', choc(110), 3.5, 1.2, .4); pose('effets', bande(np.tanh(2 * chirp(np.linspace(900, 500, int(.5 * SR)))), 500, 3000) * np.linspace(.4, 0, int(.5 * SR)), 3.55, .4, .4); pose('effets', touche(100, .4), 3.6, .2); pose('effets', choc(80), 4.3, .7, .3)
+    groove(4.5, 6.3, 'bossa', 43); g = bande(bruit(2.5), 200, 1500) * (.5 + .5 * np.sin(2 * np.pi * .7 * tps(2.5))); pose('effets', fondu(g, .1, .1), 4.5, .4); zip_(5.1); pose('effets', bulle(300), 5.6, .8, .5); zip_(5.95); pose('effets', choc(420), 6.3, 1.0); pose('effets', touche(79, .7), 6.32, .5); cause(6.45, 'Aïe', 260, .6)
+    groove(7, 9.5, 'suspense', 40); g = bande(bruit(1.7), 900, 6000) * (rng.random(int(1.7 * SR)) > .9985).astype(float); pose('effets', bande(np.convolve(g, np.exp(-np.arange(300) / 40), 'same'), 800, 6000), 7, 1.2); g = bande(bruit(.9), 1500, 9000); pose('effets', fondu(g, .03, .4), 8.5, .5, .3); [pose('effets', touche(76 if i % 2 else 81, .25), 8.0 + i * .12, .3, .5) for i in range(4)]
+    pose('air', voix('eooo', 280, .2, .2), 9.65, 1.2, -.3); [pose('air', voix('ooo', 280, .16) * .6 ** i, 10.0 + i * .22, .4, .3) for i in range(2)]; cause(10.55, 'Chut !', 110, 1.0, .5, .3); pose('air', bande(bruit(.4), 2500, 9000) * np.sin(np.pi * tps(.4) / .4), 10.7, .4, .5); pose('effets', souffle(.5, 500, 9000, .97), 11, .5)
+    final(11.5, 14, 41, True, 31); pose('effets', bande(bruit(.03), 1200, 5000) * np.exp(-tps(.03) * 140), 13, 1.2); [pose('air', touche(88 if i % 2 else 93, .16), 13.05 + i * .08, .28) for i in range(5)]; pose('air', roucoule(), 17.05, .9)
+
+def alien():
+    groove(0, 3.5, 'electro', 45); [zip_(a, .7) for a in (1, 2, 2.75)]; [pose('effets', touche(81 + 4 * i, .5), a, .4) for i, a in enumerate((0, 1, 2, 2.75))]; t = tps(.95); pose('effets', fondu(chirp(np.linspace(900, 220, len(t)) * (1 + .1 * np.sin(2 * np.pi * 9 * t))), .03, .1), 3.5, .35)
+    groove(4.5, 6, 'suspense', 45); [pose('effets', chirp(np.linspace(500, 1100, int(.12 * SR))) * np.sin(np.pi * tps(.12) / .12), 4.2 + i * .1, .3) for i in range(2)]; [pose('effets', bulle(400 + 80 * (i % 2)), 4.55 + i * .16, .4) for i in range(6)]
+    cause(4.85, 'Croissant !', 380, .9, -.1); pose('effets', choc(90), 6, 1.2); coup(6, [57, 60, 63, 66], .8, .6); pose('air', bande(bruit(4), 3800, 5200) * (np.sin(2 * np.pi * 1.5 * tps(4)) > .4) * .12, 6.3, .5, .5); cause(7.45, 'C’était écrit quelque part ?', 300, .85, -.3); cause(8.6, 'Non.', 390, .9, .2, .25)
+    t = tps(2.4); pose('effets', fondu(chirp(np.linspace(140, 520, len(t)) * (1 + .15 * np.sin(2 * np.pi * 7 * t))), .1, .1), 10.1, .5); pose('effets', bande(bruit(1.6), 60, 600) * np.linspace(1, .2, int(1.6 * SR)), 10.6, .9); pose('effets', bulle(200), 11.2, .8); [pose('batterie', clap(), 11.5 + i * T / 4, .08 + .05 * i) for i in range(8)]
+    final(12.5, 15, 45, False, 41); t = tps(.9); pose('effets', fondu(chirp(700 + 250 * np.sin(2 * np.pi * 6 * t)), .1, .3), 15.6, .25); pose('effets', chirp(np.linspace(300, 1300, int(.8 * SR))) * np.sin(np.pi * tps(.8) / .8), 18.1, .25)
+
+def camion():
+    groove(0, 11, 'marche', 41, 1); pose("effets", moteur(10.6), .05, .42); pose('effets', klaxon(), .15, .5, .3); [pose('effets', choc(95), .55 + i * .47, .28, .3 - (i % 3) * .3) for i in range(21)]
+    cause(4.85, 'C’est long.', 130, .9, -.3); cause(6.85, 'Je notais.', 235, .9, .3, .13, rauque=.15); cause(8.7, 'J’en suis à coin.', 235, .9, .3, .13, rauque=.15); pose('effets', klaxon(), 9.9, .3, -.6)
+    for a, m in ((5, 77), (5.25, 77), (5.5, 81), (6, 79), (8, 79), (8.25, 79), (8.5, 82), (9, 81)): pose('air', pizz(m, .3), a, .5, -.2)
+    final(11, 14, 43, True, 51); t = tps(1.0); s = moteur(1.0, 120); pose('effets', bande(s, 100, 1600) * np.linspace(.4, 1, len(s)), 11, .6, .4); pose('effets', pouet(1200), 11.5, .5); pose('effets', pouet(1200), 11.7, .5); s = moteur(.7, 140); pose('effets', bande(s, 100, 1600), 13.45, .6, -.4); pose('effets', pouet(1200), 17.2, .45); pose('effets', pouet(1200), 17.4, .45)
+
+def voyante():
+    groove(0, 11, 'suspense', 45); [pose('air', scie(n, .5), a, .16, .3) for a, n in ((0, [81, 80, 81, 76]), (4, [72, 76, 81]), (6.1, [77, 76, 74]), (8.6, [81, 80, 77, 76]))]; [pose('air', touche(int(m), .7), a, .14, rng.uniform(-.6, .6)) for a, m in zip(np.arange(.2, 11, .37), rng.choice([81, 84, 88, 93, 96], 30))]
+    cause(.1, 'La boutique ouvre à quelle heure ?', 150, .8, -.4); cause(3.05, 'Je vois un neuf.', 215, .9, .1, .15); pose('effets', chirp(np.linspace(400, 900, int(.4 * SR))) * np.sin(np.pi * tps(.4) / .4), 4.5, .3); cause(4.95, 'Ah non. Un six.', 225, .9, .1, .11)
+    cause(6.15, 'Je vois un parking.', 215, .9, .1, .13); pose('effets', touche(93, .6), 6.3, .3); cause(7.45, 'Et j’ai faim.', 215, .9, .1, .13); pose('effets', bulle(90), 7.7, .7); pose('effets', bulle(70), 7.9, .7); cause(8.65, 'Je vois du brouillard.', 215, .9, .1, .13)
+    pose('effets', clochette(), 9.75, .4, -.4); cause(9.9, 'C’est sur leur site.', 150, .85, -.4, .08); cause(10.4, 'Je l’avais dit.', 240, .95, .2, .1); final(11, 14, 45, False, 61); [pose('effets', touche(84 + 3 * i, .5), 11.9 + i * .06, .25) for i in range(5)]; cause(17.05, 'Je vois', 215, .9, 0, .22)
+
+def chat():
+    groove(0, 9, 'jazz', 43); pose('air', miaou(), .3, .5, -.3); pose('effets', bande(bruit(1), 200, 900) * np.linspace(.1, .5, SR), 2, .5)
+    for a, z in ((2, 3), (4, 5)): pose('effets', bande(bruit(z - a), 150, 700) * (.5 + .5 * np.sin(2 * np.pi * 14 * tps(z - a))), a, .4, .2); pose('effets', chirp(np.linspace(1300, 300, int(.38 * SR))) * np.linspace(.5, .2, int(.38 * SR)), z, .3, .5); pose('effets', choc(120), z + .4, 1.0, .5); pose('effets', verre(), z + .42, .35, .5)
+    cause(2.65, 'Non.', 150, .9, .5, .22); cause(4.45, 'Non, non.', 160, .9, .5, .2); [pistes[k].__setitem__(slice(int(6.7 * SR), int(8 * SR)), pistes[k][int(6.7 * SR):int(8 * SR)] * .15) for k in ('basse', 'accords', 'batterie')]; cause(6.85, 'Bien. Gentil', 145, .8, .5, .15); pose('effets', touche(100, .1), 7.25, .15)
+    pose('effets', choc(200), 8, .6, .3); cause(8.02, 'NON !', 210, 1.2, .5, .4); pose('effets', chirp(np.linspace(1300, 300, int(.38 * SR))) * .3, 8, .4, .5); pose('effets', choc(100), 8.42, 1.2, .5); pose('effets', verre(), 8.44, .5, .5); frappe(9.05, 10.9, .045, .6); groove(9, 11, 'bossa', 43); pose('air', bande(bruit(1.8), 40, 200) * (.5 + .5 * np.sin(2 * np.pi * 24 * tps(1.8))), 9.1, .9)
+    final(11, 13.5, 43, True, 71); pose('air', miaou(560), 11.6, .5); pose('effets', chirp(np.linspace(1300, 300, int(.38 * SR))) * .3, 16.65, .4, .4); pose('effets', choc(110), 17.05, .9, .4); pose('air', miaou(600, .4), 17.08, .5, -.3)
+
+def escargot():
+    groove(0, 2, 'sport', 41); pose('effets', foule_(2), 0, .22); [pose('effets', touche(76, .3), a, .9) for a in (2, 2.5, 3)]; pose('effets', touche(88, .7), 3.5, .9); pose('effets', choc(200), 3.5, 1.3); pose('effets', foule_(1.6), 3.5, .4)
+    groove(3.5, 8.5, 'sport', 41, 1); cause(4.8, 'Quel départ !', 190, .9, .2, .08); cause(6.8, 'La dame double.', 195, .95, .2, .08); [pose('effets', sabot(700), 6.6 + i * .3, .4, -.5 + i * .12) for i in range(8)]; [pose('effets', bulle(120), 3.8 + i * .6, .3) for i in range(8)]
+    pose('air', bande(bruit(1), 4000, 5500) * (np.sin(2 * np.pi * 3 * tps(1)) > .5) * .15, 8.5, .5); cause(8.55, 'Le site charge.', 165, .9, .2, .14); pose('effets', rate(), 9.05, .3); groove(9.5, 11, 'sport', 44); pose('effets', foule_(1.6), 10.25, .6); pose('effets', applaudit(1.8), 10.4, .5); coup(10.25, [60, 64, 67, 72], .9, .5)
+    for a, n in ((11, [60, 64, 67]), (11.5, [60, 65, 69]), (12, [62, 67, 71]), (12.5, [64, 67, 72])): coup(a, n, .7, .45)
+    cause(11.4, 'Je pense à ma salade.', 115, 1.0, 0, .11); final(13, 15, 41, True, 81); s = souffle(.8, 500, 8000, .4); pose('effets', s, 13, .6); [pose('effets', sabot(600), 13.3 + i * .1, .35, .3) for i in range(16)]; [pose('effets', bulle(120), 15.5 + i * .5, .25) for i in range(6)]
+
+def yeti():
+    groove(0, 2.5, 'suspense', 40); pose('air', scie([76, 75, 71, 67], .6), .05, .2); pose('air', bande(bruit(2.5), 3800, 5200) * (np.sin(2 * np.pi * 3 * tps(2.5)) > .3) * .12, 0, .5, .5); t = tps(.7); pose('air', fondu(chirp(420 + 40 * np.sin(2 * np.pi * 5 * t)) * np.sin(np.pi * t / .7), .05, .1), 1.4, .3, -.6)
+    groove(2.5, 7, 'marche', 40); [pose('effets', touche(84, .2), a, .3) for a in (2.55, 4.8)]; cause(2.95, 'Elle avait une porte.', 105, 1.0, 0, .12, rauque=.15); cause(5.15, 'Ça sentait le pain chaud.', 225, 1.0, 0, .11, rauque=.1)
+    pose('effets', bande(bruit(.12), 1500, 9000) * np.exp(-tps(.12) * 30), 7, 1.2); pose('effets', boum(), 7, .7); coup(7, [52, 55, 58, 61], .8, .8); cause(8.15, 'C’est elle.', 170, .9, .4, .12); pose('effets', touche(88, .4), 8, .4)
+    pose('air', bande(bruit(2.7), 40, 200) * .7, 9, .35); [pose('air', bande(bruit(.5), 2500, 9000) * np.sin(np.pi * tps(.5) / .5) * .6, 9.1, .5) for _ in (0,)]; [pose('batterie', kick(), 9 + i * .5, .35) for i in range(4)]; [pose('effets', bande(bruit(.25), 1500, 7000) * np.exp(-tps(.25) * 10), a, .4, .6) for a in (9.75, 9.95, 10.4)]; [pose('effets', pas(90), 10.78 + i * .17, .7, .5 - i * .1) for i in range(4)]
+    cause(11.3, 'Coucou !', 260, 1.2, .1, .2); coup(11.25, [57, 61, 64, 69], .7); pose('effets', clochette(), 11.3, .4); final(12, 14.5, 45, True, 91); [pose('effets', pas(130), 14.95 + i * .35, .3, -.4 + i * .1) for i in range(8)]
+
+def fantome():
+    groove(0, 9.5, 'suspense', 38); [pose('air', scie(n, .5), a, .17, -.3) for a, n in ((0, [74, 77, 81, 80]), (4.2, [74, 73, 74]))]; cause(2.8, 'Bonjour !', 175, .8, -.3); cause(4.05, 'Hé ho !', 185, .9, -.3, .2)
+    [pose('effets', scie([62 + 5 * i, 74 + 5 * i], .2), a, .3) for i, a in enumerate((3.1, 4.4))]; [pose('effets', sabot(420), 2.6 + i * .24, .3, .5 - i * .08) for i in range(12)]; cause(5.65, 'Je suis là !', 190, .9, -.3); groove(5.5, 7.75, 'bossa', 38); [pose('batterie', charley(), 5.5 + i * .125, .5 if i % 4 == 0 else .3, (-.6, .6)[i % 2]) for i in range(18)]
+    cause(6.6, 'Il fait froid, non ?', 150, .85, .4); cause(7.95, 'Y a personne.', 230, .85, .5, .1); pose('air', voix('uuu', 165, .3, -.25), 8.8, 1.0, -.3); pose('effets', triste(), 8.75, .16); pose('effets', clochette(), 9.8, .6); t = tps(.5); pose('effets', souffle(.6, 400, 9000, .5), 10.15, .7)
+    final(10.5, 14, 43, True, 101); pose('effets', touche(91, .9), 10.25, .5); cause(11.25, 'Ah ! Vous étiez là ?', 215, .95, .4); pose('effets', scie([79, 91], .3), 10.3, .25); pose('air', voix('uu', 190, .25, .5), 17.05, .9, .2)
+
+FETE_ = None
+{'fuite': fuite, 'chameau': chameau, 'ouvert': ouvert, 'dino': dino, 'cookies': cookies, 'neveu': neveu, 'pigeon': pigeon, 'alien': alien, 'camion': camion, 'voyante': voyante, 'chat': chat, 'escargot': escargot, 'yeti': yeti, 'fantome': fantome}[SPOT]()
+FETE = FETE_ or {'fuite': (18, 28), 'chameau': (12.5, 18.5), 'ouvert': (12.5, 18.5), 'dino': (14, 18.5)}[SPOT]; NOYE = [10.8, 12, 15.85, 16] if SPOT == 'fuite' else [97, 98, 99, 100]
 
 # ---------------- mixage
 tt = np.arange(N) / SR
