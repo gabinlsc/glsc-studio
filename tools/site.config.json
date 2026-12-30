@@ -1,6 +1,11 @@
 {
   "origin": "https://studio.glsc.fr",
   "date": "2026-10-21",
-  "sameAs": ["https://glsc.fr", "https://github.com/gabinlsc"],
-  "googleBusinessProfile": ""
+  "sameAs": [
+    "https://glsc.fr",
+    "https://github.com/gabinlsc"
+  ],
+  "googleBusinessProfile": "",
+  "phone": "+33767204424",
+  "booking": "https://cal.com/studioglsc/premier-echange"
 }

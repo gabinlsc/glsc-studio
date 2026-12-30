@@ -7,28 +7,10 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://studio.glsc.fr/cgu.html</loc>
-    <lastmod>2026-09-30</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://studio.glsc.fr/cgv.html</loc>
-    <lastmod>2026-09-30</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://studio.glsc.fr/mentions-legales.html</loc>
-    <lastmod>2026-09-30</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://studio.glsc.fr/a-propos/</loc>
+    <loc>https://studio.glsc.fr/demos/</loc>
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://studio.glsc.fr/sites-pour/artisans-btp/</loc>
@@ -157,9 +139,27 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://studio.glsc.fr/demos/</loc>
+    <loc>https://studio.glsc.fr/a-propos/</loc>
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://studio.glsc.fr/cgv.html</loc>
+    <lastmod>2026-10-21</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://studio.glsc.fr/cgu.html</loc>
+    <lastmod>2026-10-21</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://studio.glsc.fr/mentions-legales.html</loc>
+    <lastmod>2026-10-21</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

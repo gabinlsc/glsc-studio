@@ -80,4 +80,4 @@ r="$(curl -s -X POST https://$DOMAIN/api/project -H 'Content-Type: application/j
 case "$r" in *" 404") ok "API joignable via nginx (jeton inconnu → 404, attendu)";; *) warn "API : réponse inattendue ($r). Voir : docker logs glsc-games-studio-1";; esac
 H="$(curl -sI https://$DOMAIN/ || true)"
 echo "$H" | grep -qi "content-security-policy" && ok "en-têtes de sécurité actifs" || warn "en-têtes de sécurité absents"
-ok "Terminé. Reste à faire de ton côté : REPLY_DELAY / BOOKING_URL dans assets/studio.js, photo, Google Business Profile."
+ok "Terminé. Reste à faire de ton côté : REPLY_DELAY dans assets/studio.js, booking dans tools/site.config.json, photo, Google Business Profile."

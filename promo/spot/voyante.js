@@ -1,0 +1,23 @@
+/* Spot « La voyante » (18 s) : sans site, vos clients doivent deviner vos horaires. Instants repris dans audio.py. */
+(function () {
+  'use strict';
+  const VIO = '#3A1E5C';
+  function boule(t, dedans, r = 210) { avec(() => { trace('M-130 210Q0 160 130 210L170 290H-170Z', or); const g = .5 + .5 * Math.sin(t * 4); X.globalAlpha = .18 + .1 * g; rond(0, 0, r * 1.4, '#C6A8FF'); X.globalAlpha = 1; rond(0, 0, r, '#8E6BE0'); avec(() => { X.beginPath(); X.arc(0, 0, r - 8, 0, TAU); X.clip(); rond(0, 40, r, '#A98CF0'); dedans(); }); X.globalAlpha = .6; trait(`M${-r * .66} ${-r * .3}A${r * .75} ${r * .75} 0 0 1 ${-r * .2} ${-r * .7}`, blanc, 16, 'round'); X.globalAlpha = 1; }); }
+  function tente(t) { rect(0, 0, W, H, VIO); for (let i = 0; i < 9; i++) trace(`M540 -300L${-300 + i * 220} 1920H${-190 + i * 220}Z`, i % 2 ? '#4A2872' : '#442268'); for (let i = 0; i < 9; i++) { const x = 70 + i * 118, y = 640 + Math.sin(i / 8 * PI) * 90; rond(x, y, 11, Math.floor(t * 3 + i) % 2 ? lampe : or); } }
+  function scene(t, gv, gc, ball) {
+    tente(t); // la voyante, derrière la table
+    avec(() => { place(540, 1690 + Math.sin(t * 2) * 6, 6.4); const w = Math.sin(t * 5) * .15; perso({ haut: '#B4326E', coupe: 'long', cheveux: encre, assis: 1, g: gv ? gv[0] : [PI * .82, PI * .15 + w], d: gv ? gv[1] : [PI * .18, PI * .85 - w], tete: .02 + Math.sin(t * 2) * .03 }); avec(() => { X.translate(0, -96); trace('M-16 -18C-18 -42 18 -42 16 -18Q0 -24 -16 -18Z', '#6FE0C2'); rond(0, -30, 5, lampe); rond(-15, 0, 4, lampe); }); });
+    rect(0, 1560, W, 400, '#5B2F8A'); for (let i = 0; i < 9; i++) rond(60 + i * 120, 1560, 60, '#5B2F8A'); rect(0, 1530, W, 40, lampe); avec(() => { place(540, 1290, 1); boule(t, ball); });
+    avec(() => { place(150, 1980, 5); perso({ haut: bleu, coupe: 'court', cheveux: '#5A3420', assis: 1, ...(gc || {}) }); });
+  }
+  const signe = (txt, c = blanc, s = 260) => () => mot(txt, 0, s * .34, s, c, { l: -.04 });
+  lecteur((t) => {
+    if (t < 2.5) { scene(t, null, null, () => { for (let i = 0; i < 5; i++) nuage(Math.sin(t + i * 2) * 120, -80 + i * 50, .8, '#C6B2FA'); }); dit(t + .5, ['La boutique ouvre', 'à quelle heure ?'], 0, 2.95, 200, 1350, 420, 112, blanc, encre, 540); }
+    else if (t < 6) { const tour = io(p(t, 4.5, 4.9)); scene(t, null, null, () => { X.rotate(tour * PI + Math.sin(t * 6) * .04); X.globalAlpha = p(t, 2.9, 3.2); signe('9', blanc, 340)(); X.globalAlpha = 1; }); dit(t, ['Je vois… un 9.'], 3, 4.5, 540, 930, 420, 150, lampe); dit(t, ['Ah non. Un 6.'], 4.85, 6.1, 540, 930, 420, 150, lampe); }
+    else if (t < 8.5) { const c = t < 7.25; scene(t, null, { tete: .1 }, () => { if (c) { rect(-120, -120, 240, 240, bleu, 30); mot('P', 0, 78, 220, blanc); } else avec(() => { place(0, 10, 1.7, Math.sin(t * 5) * .08); croissant(); }); }); dit(t, ['Je vois…', 'un parking.'], 6.1, 7.25, 540, 930, 400, 150, lampe); dit(t, ['Et j’ai faim.'], 7.4, 8.6, 540, 930, 420, 150, lampe); }
+    else if (t < 11) { const sonne = t > 9.75; scene(t, sonne ? [[PI * .82, PI * .15], [-.15, -PI * .7]] : null, { d: sonne ? [-.6, -.9] : undefined, tete: sonne ? -.1 : .12 }, () => { for (let i = 0; i < 9; i++) nuage(Math.sin(t * 1.5 + i * 2) * 150, -150 + i * 40, 1.1, i % 2 ? '#D9DEEA' : '#B9C2DA'); }); dit(t, ['Je vois…', 'du brouillard.'], 8.6, 9.75, 540, 930, 400, 150, lampe); if (sonne) avec(() => { place(330, 1390, saute(p(t, 9.75, 10)), .1); rect(-86, -150, 172, 300, '#05080F', 28); rect(-74, -138, 148, 276, blanc, 20); rect(-74, -138, 148, 90, bleu, 20); mot('Ouvert', 0, -78, 40, blanc); mot('9 h', 0, 20, 62, encre); mot('19 h', 0, 90, 62, encre); }); dit(t, ['C’est sur leur site.'], 9.85, 11.1, 330, 1210, 640, 108, blanc, encre, 420); dit(t, ['Je l’avais dit.'], 10.3, 11.1, 640, 930, 340, 120, lampe); }
+    else if (t < 14) { rayons(t, bleu, '#3155DE', 1180); titre(t, ['Sans site,', 'il faut être devin.'], 11.05, 14.2, 330, 170); avec(() => { place(540, 1200 + (1 - saute(p(t, 11.2, 11.6))) * 1300, 1.75); boule(t, () => { const q = p(t, 11.9, 12.2); X.globalAlpha = q; avec(() => { place(-90, -90, 180 / 64); rect(0, 0, 64, 64, bleu, 16); trace(LOGO, blanc); }); X.globalAlpha = 1; }); }); for (let i = 0; i < 14; i++) { const k = .5 + .5 * Math.sin(t * 6 + i * 2); avec(() => { place(540 + Math.cos(i * TAU / 14 + t * .3) * 470, 1180 + Math.sin(i * TAU / 14 + t * .3) * 470, k, t); trace('M0 -34L8 -8L34 0L8 8L0 34L-8 8L-34 0L-8 -8Z', lampe); }); } }
+    else fin(t, 14, (u) => { avec(() => { place(540, 1600 + (1 - saute(p(u, 1.8, 2.1))) * 500, .56); boule(u, signe('?', blanc, 300)); }); dit(u, ['Je vois…'], 3, 5, 480, 1500, 1440, 84, lampe, encre, 250); });
+    eclat(t, [[2.5, .1], [6, .1], [8.5, .1], [11, .14], [14, .14]]);
+  }, 18);
+})();

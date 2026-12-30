@@ -139,3 +139,25 @@ export const METIERS = [
     related: ['cout-site-vitrine-artisan', 'site-rapide-mobile'],
   },
 ];
+
+// La page /sites-pour/ : pour toutes les activités qui ne sont pas dans la liste ci-dessus.
+export const AUTRE_METIER = {
+  title: 'Site web pour votre métier à vous',
+  lead: 'Peu importe qu’il y ait mille personnes ou trois à faire votre métier en Bretagne. Ceux qui vous cherchent se posent les mêmes questions, et votre site doit y répondre vite.',
+  searches: ['Ce que vous faites, en une phrase', 'Si vous venez jusque chez eux', 'À quoi ressemble votre travail', 'Combien ça coûte, à peu près', 'Comment vous joindre maintenant'],
+  must: [
+    ['Votre activité, sans jargon', 'Un visiteur doit comprendre en cinq secondes ce que vous faites et pour qui. Surtout si votre métier est rare.'],
+    ['Votre zone', 'Les communes où vous travaillez, ou le fait que tout se passe à distance.'],
+    ['Des photos de votre travail', 'Les vôtres, même prises au téléphone. Je vous aide à choisir et à cadrer.'],
+    ['Vos tarifs, ou un ordre d’idée', 'Un prix de départ évite les appels qui ne mènent à rien.'],
+    ['Un moyen de vous joindre', 'Un appel ou un message en un geste, visible partout sur la page.'],
+    ['Vos coordonnées légales', 'Dénomination, SIRET, mentions légales : c’est obligatoire et ça rassure.'],
+  ],
+  avoid: ['Des photos de banque d’images', 'Un long texte avant le premier contact', 'Un jargon que seuls vos confrères comprennent', 'Des informations périmées'],
+  fit: 'Une page suffit dans la plupart des cas : c’est l’Express, à {{express}}. Si vous avez beaucoup à montrer ou plusieurs activités, un site Vitrine de plusieurs pages démarre à {{vitrine}}. On en parle avant, et si je ne suis pas la bonne personne, je vous le dis.',
+  faq: [
+    ['Vous connaissez mon métier ?', 'Pas forcément, et ce n’est pas grave. Vous m’expliquez comment vos clients vous trouvent et ce qu’ils vous demandent. Je m’occupe de le rendre clair.'],
+    ['Et si j’ai besoin de quelque chose de particulier ?', 'Réservation, espace membres, calcul de prix : décrivez-le. Je vous dis si je sais le faire, et combien ça coûte.'],
+    ['Faut-il que j’aie déjà un logo ?', 'Non. Votre nom bien écrit suffit souvent pour démarrer.'],
+  ],
+};

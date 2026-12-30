@@ -17,7 +17,7 @@
   }
   function render(list) {
     out.textContent = '';
-    list.slice(0, 6).forEach(function (p) {
+    list.slice(0, 4).forEach(function (p) {
       var a = document.createElement('a'); a.href = p.u;
       var t = document.createElement('strong'); t.textContent = p.t;
       var d = document.createElement('span'); d.textContent = p.d;
@@ -37,5 +37,6 @@
     var guess = decodeURIComponent(location.pathname).replace(/\.html?$/, '').replace(/[\/_-]+/g, ' ').trim();
     if (guess && search(guess, true).length) hint.textContent = 'Vous cherchiez peut-être :';
     input.addEventListener('input', function () { search(input.value); });
-  }).catch(function () { /* sans index, la page reste utilisable avec ses deux boutons */ });
+    form.addEventListener('submit', function (e) { e.preventDefault(); var a = out.querySelector('a'); if (a) location.href = a.href; });
+  }).catch(function () { /* sans index, la page reste utilisable avec son bouton de retour */ });
 })();

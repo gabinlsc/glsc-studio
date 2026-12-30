@@ -1,273 +1,201 @@
-/* StudioGLSC — comportement propre à la page d'accueil (formulaire, estimation, démos, FAQ…). Charge après studio.js. */
+/* StudioGLSC : comportement de la page d'accueil. Se charge après studio.js, offres.js (prix) et apercu.js (métiers). */
 (function () {
   'use strict';
-  var C = window.StudioCfg, $ = C.$, $$ = C.$$, reduceMotion = C.reduceMotion;
-  var BOOKING_URL = C.BOOKING_URL, REPLY_DELAY = C.REPLY_DELAY, CONTACT_ENDPOINT = C.CONTACT_ENDPOINT;
+  var C = window.StudioCfg, $ = C.$, $$ = C.$$, calme = C.reduceMotion, O = window.OFFRES;
+  var INSEC = '\u00a0';
+  function eur(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, INSEC) + INSEC + '€'; }
+  function typo(t) { return t.replace(/ (?=[?!:;»€])/g, INSEC).replace(/« /g, '«' + INSEC).replace(/(\d) h\b/g, '$1' + INSEC + 'h'); }
+  function ecrire(sel, t) { $$(sel).forEach(function (e) { e.textContent = t; }); }
 
-  /* ---------- Lien actif dans la navigation ---------- */
-  var links = $$('#desktop-nav a.nav-link').filter(function (l) { return l.hash; }).concat($$('#rail a'));
-  if ('IntersectionObserver' in window && links.length) {
-    var byId = {};
-    links.forEach(function (l) { (byId[l.hash.slice(1)] = byId[l.hash.slice(1)] || []).push(l); });
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        links.forEach(function (l) { l.removeAttribute('aria-current'); });
-        (byId[en.target.id] || []).forEach(function (l) { l.setAttribute('aria-current', 'location'); });
-      });
-    }, { rootMargin: '-25% 0px -60% 0px' });
-    Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+  /* ---------- La boutique du visiteur ---------- */
+  var racine = document.documentElement, champMetier = $('#metier'), champNom = $('#entreprise'), mienne = $('.f-mienne');
+  var EXEMPLE = 'Boulangerie Martin';
+  var COULEURS = [['Bleu', '#2447D6'], ['Rouge', '#B23A2E'], ['Vert', '#1F6B4F'], ['Prune', '#8A3B78'], ['Canard', '#0F5C63'], ['Ardoise', '#33405C']];
+  var CARACTERES = [['Franc', 'franc'], ['Chaleureux', 'chaleureux'], ['Élégant', 'elegant']];
+  // `auto` : le nom d'exemple s'écrit tout seul ; `touche` : le visiteur a écrit quelque chose.
+  var b = { nom: '', auto: true, touche: false, couleur: '', caractere: -1 }, minuteur, vu;
+
+  function boutique() {
+    vu = window.Apercu(champMetier.value);
+    var m = vu.m, nom = b.nom.trim(), enseigne = nom || 'Votre nom ici', ouvert = !!nom || b.touche;
+    var couleur = b.couleur || m.c, caractere = b.caractere < 0 ? m.p : b.caractere;
+    [mienne, $('#monsite')].forEach(function (e) { e.style.setProperty('--teinte', couleur); e.dataset.caractere = CARACTERES[caractere][1]; });
+    mienne.classList.toggle('ouverte', ouvert);
+    mienne.style.setProperty('--lettres', Math.min(9.6, 150 / enseigne.length).toFixed(2) + 'cqw');
+    ecrire('[data-enseigne]', enseigne); ecrire('span[data-nom], strong[data-nom]', nom || 'Votre entreprise');
+    ecrire('[data-legende]', nom || 'Emplacement libre'); ecrire('[data-sous-legende]', ouvert ? 'Votre site, entrer' : typo('La vôtre ?'));
+    ['titre', 'sous', 'act', 'menu'].forEach(function (k) { ecrire('[data-m="' + k + '"]', typo(m[k])); });
+    ['p1', 'p2', 'p3'].forEach(function (k) { $$('[data-trace="' + k + '"]').forEach(function (p) { p.setAttribute('d', m[k] || ''); }); });
+    $$('[data-lignes]').forEach(function (ul) {
+      ul.textContent = '';
+      for (var i = 0; i < m.l.length; i += 2) { var li = document.createElement('li'), a = document.createElement('span'), p = document.createElement('strong'); a.textContent = m.l[i]; p.textContent = typo(m.l[i + 1]); li.append(a, p); ul.append(li); }
+    });
+    $$('#couleurs button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(COULEURS[i][1] === couleur)); });
+    $$('#caracteres button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === caractere)); });
+    $('#appel').textContent = typo(nom && !b.auto ? 'On ouvre ' + nom + ' ?' : 'On ouvre la vôtre ?');
+    $('#aide').textContent = typo(!b.touche ? 'Boulangère, tatoueur, fabricante de voiles : écrivez votre métier, même s’il est rare.'
+      : !vu.nom ? 'N’importe quel métier. Votre boutique est la première de la rue.'
+        : vu.connu ? 'Votre boutique a ouvert, juste en dessous.'
+          : '« ' + vu.nom + ' » : ce n’était pas prévu dans l’aperçu. Votre vrai site, lui, sera dessiné autour de votre métier.');
+    if (choisi || b.touche) resumer();
+  }
+  function stopExemple() { clearTimeout(minuteur); if (b.auto) { b.auto = false; b.nom = ''; champNom.value = ''; } }
+  champNom.addEventListener('focus', function () { stopExemple(); boutique(); });
+  champNom.addEventListener('input', function () { stopExemple(); b.nom = champNom.value; boutique(); });
+  champMetier.addEventListener('focus', function () { if (b.touche) return; stopExemple(); b.touche = true; champMetier.value = ''; boutique(); });
+  champMetier.addEventListener('input', function () { stopExemple(); b.touche = true; b.couleur = ''; b.caractere = -1; boutique(); });
+  function bouton(boite, nom, classe, go) { var x = document.createElement('button'); x.type = 'button'; x.className = classe; x.addEventListener('click', function () { go(); boutique(); }); boite.append(x); return x; }
+  COULEURS.forEach(function (c) { var x = bouton($('#couleurs'), c[0], 'pot', function () { b.couleur = c[1]; }); x.setAttribute('aria-label', c[0]); x.style.backgroundColor = c[1]; });
+  CARACTERES.forEach(function (c, i) { bouton($('#caracteres'), c[0], 'btn caractere ' + c[1], function () { b.caractere = i; }).textContent = c[0]; });
+  // Après une visite précédente, le navigateur peut avoir gardé ce que le visiteur avait écrit : on le respecte.
+  if (champNom.value || champMetier.value !== 'boulangerie') { b.auto = false; b.touche = true; b.nom = champNom.value; }
+  else if (calme) { b.nom = EXEMPLE; champNom.value = EXEMPLE; }
+  else {
+    var i = 0, lettre = function () { i += 1; b.nom = champNom.value = EXEMPLE.slice(0, i); boutique(); if (i < EXEMPLE.length) minuteur = setTimeout(lettre, 75); };
+    minuteur = setTimeout(lettre, 1400);
   }
 
-  /* ---------- Phrase qui change dans le héros ---------- */
-  var rotator = $('.hero-rotator');
-  var phrases = ['Fait pour vos clients', 'Pensé pour le mobile', 'Simple à faire évoluer'];
-  if (!reduceMotion && rotator) {
-    var n = 0;
-    setInterval(function () {
-      n = (n + 1) % phrases.length;
-      rotator.classList.remove('changing');
-      void rotator.offsetWidth;
-      rotator.textContent = phrases[n];
-      rotator.classList.add('changing');
-    }, 3200);
-  }
-
-  /* ---------- FAQ : ouverture animée ---------- */
-  $$('.faq-list details').forEach(function (d) {
-    var summary = $('summary', d);
-    var answer = $('p', d);
-    summary.addEventListener('click', function (e) {
-      if (reduceMotion) return;
+  /* ---------- Entrer dans une boutique ---------- */
+  var visite = $('#visite'), cadre = $('#visite-cadre'), monsite = $('#monsite');
+  function ouvrir(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); racine.classList.add('en-visite'); }
+  [visite, monsite].forEach(function (d) {
+    d.addEventListener('close', function () { racine.classList.remove('en-visite'); if (d === visite) cadre.textContent = ''; });
+    $$('[data-ressortir]', d).forEach(function (x) { x.addEventListener('click', function () { d.close(); }); });
+  });
+  $$('[data-demo]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !visite.showModal) return; // nouvel onglet demandé, ou navigateur ancien : lien normal
       e.preventDefault();
-      if (d.open) {
-        var out = answer.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, easing: 'ease-in' });
-        out.onfinish = function () { d.open = false; };
-      } else {
-        d.open = true;
-        answer.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
-      }
+      $('#visite-titre').textContent = a.dataset.nom + '.'; $('#visite-texte').textContent = a.dataset.texte; $('#visite-lien').href = a.getAttribute('href');
+      var f = document.createElement('iframe'); f.src = a.getAttribute('href'); f.title = 'Site de démonstration : ' + a.dataset.nom;
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+      cadre.textContent = ''; cadre.append(f); ouvrir(visite);
     });
   });
+  $('[data-monsite]').addEventListener('click', function () { ouvrir(monsite); });
+  $('#phrase').addEventListener('submit', function (e) { e.preventDefault(); ouvrir(monsite); });
 
-  /* ---------- Formulaire en quatre étapes ---------- */
-  var form = $('#contact-form');
-  var panes = $$('.step-pane', form);
-  var stepNow = 0;
-  var btnBack = $('#step-back'), btnNext = $('#step-next'), btnSend = $('#step-send');
+  /* ---------- Marcher dans la rue ---------- */
+  var rue = $('#rue'), loin = $('.silhouette');
+  rue.addEventListener('scroll', function () { loin.style.transform = 'translateX(' + (-rue.scrollLeft * .3) + 'px)'; }, { passive: true });
+  $$('[data-aller]').forEach(function (x) { x.addEventListener('click', function () { rue.scrollBy({ left: x.dataset.aller * Math.min(820, innerWidth * .86), behavior: calme ? 'auto' : 'smooth' }); }); });
+
+  /* ---------- Le jour et la nuit ---------- */
+  var heure = $('#heure'), accueil = document.body;
+  function melange(a, z, t) { return 'rgb(' + a.map(function (x, k) { return Math.round(x + (z[k] - x) * t); }).join(',') + ')'; }
+  function ciel() {
+    var h = +heure.value, n = h < 8 ? (8 - h) / 2 : h <= 17 ? 0 : h < 21 ? (h - 17) / 4 : 1, t = (h - 6.5) / 14;
+    accueil.style.setProperty('--nuit', n.toFixed(3));
+    accueil.style.setProperty('--ciel', n < .5 ? melange([36, 71, 214], [27, 45, 140], n * 2) : melange([27, 45, 140], [18, 28, 78], n * 2 - 1));
+    accueil.style.setProperty('--soleil-x', (4 + t * 92).toFixed(1) + '%'); accueil.style.setProperty('--soleil-y', (10 + 62 * Math.pow((t - .5) * 2, 2)).toFixed(1) + '%');
+    accueil.classList.toggle('nuit', n > .7); accueil.classList.toggle('jour', n <= .7);
+    var txt = h >= 24 ? 'minuit' : Math.floor(h) + INSEC + 'h' + (h % 1 ? INSEC + '30' : '');
+    $('#heure-txt').textContent = txt; heure.setAttribute('aria-valuetext', txt);
+    $('#phrase-rue').textContent = n > .6 ? 'Les boutiques dorment. Leurs sites, eux, répondent encore.' : 'Six commerces fictifs, six sites qui fonctionnent. Entrez, ou faites tomber la nuit.';
+  }
+  function selonTheme() { heure.value = racine.dataset.theme === 'dark' ? 22 : 15; ciel(); }
+  heure.addEventListener('input', ciel);
+  document.addEventListener('studio:theme', selonTheme);
+
+  /* ---------- Le prix (tarifs : window.OFFRES, généré depuis tools/content/offres.mjs) ---------- */
+  var taille = $('#sim-taille'), memo = { pages: 1, produits: 1 }, prix = {}, choisi = false;
+  var PAGES = ['Accueil', 'Services', 'Photos', 'Tarifs', 'Contact', 'Équipe', 'Avis', 'Actus', 'Questions', 'Galerie'];
+  function coche(id) { return $('#sim-' + id).checked; }
+  function calculer() {
+    var vente = coche('vente'), n = +taille.value, plusieurs = !vente && n > 1;
+    if (vente) memo.produits = n; else memo.pages = n;
+    // Les formules Vitrine comprennent déjà la fiche Google et la retouche des photos.
+    ['google', 'photos'].forEach(function (id) {
+      var c = $('#sim-' + id), p = c.parentNode.lastElementChild; if (plusieurs && !c.disabled) c.dataset.avant = c.checked ? '1' : '';
+      if (plusieurs) c.checked = true; else if (c.disabled) c.checked = c.dataset.avant === '1';
+      c.disabled = plusieurs; p.textContent = plusieurs ? 'compris' : p.dataset.prix;
+    });
+    var g = coche('google'), r = coche('reseaux'), ph = coche('photos'), s = coche('serenite'), o = O.options;
+    var tranche = vente ? O.boutique[n - 1] : plusieurs ? O.vitrine[n < 4 ? 0 : n < 7 ? 1 : 2] : [O.express, O.express];
+    var pack = !vente && n === 1 && g && r && ph;
+    var plus = pack ? O.pack - O.express : (g && !plusieurs ? o.google.price : 0) + (r ? o.reseaux.price : 0) + (ph && !plusieurs ? o.photos.price : 0);
+    var bas = tranche[0] + plus, haut = tranche[1] ? tranche[1] + plus : 0, ferme = bas === haut, mois = O.serenite.essentiel.month;
+    var texte = vente ? ['Jusqu’à 10 produits', 'De 11 à 50 produits', 'Plus de 50 produits'][n - 1] : n === 1 ? 'Une page' : n + ' pages', total = (ferme ? '' : 'dès ') + eur(bas);
+    $('#sim-taille-txt').textContent = texte; taille.setAttribute('aria-valuetext', texte);
+    $('#sim-total').textContent = total;
+    $('#sim-detail').textContent = (pack ? 'C’est le Pack Lancement : ' + eur(O.express + o.google.price + o.reseaux.price + o.photos.price - O.pack) + ' de moins. ' : '').replace(' :', INSEC + ':')
+      + (ferme ? 'Prix ferme.' : haut ? 'Entre ' + eur(bas) + ' et ' + eur(haut) + ' selon le contenu, fixé dans le devis.' : 'Le montant exact dépend de votre catalogue, il est fixé dans le devis.') + (s ? ' Puis ' + eur(mois) + ' par mois, sans engagement.' : '');
+    prix = {
+      service: vente ? 'Boutique en ligne' : plusieurs ? 'Vitrine' : pack ? 'Pack Lancement' : 'Express',
+      texte: [texte.toLowerCase() + (vente ? ' en vente en ligne' : '')].concat(g ? 'fiche Google' : [], r ? 'visuels réseaux' : [], ph ? 'photos retouchées' : [], total, s ? 'puis ' + eur(mois) + ' par mois' : []).join(', ')
+    };
+    // La maison grandit avec le site : une fenêtre par page, une devanture pour vendre.
+    var maison = $('#maison'), etages = $('#etages'), nf = vente ? [4, 7, 10][n - 1] : n, cols = Math.min(nf, 5), noms = vente ? ['Accueil', 'Panier', 'Contact'] : PAGES;
+    maison.dataset.cols = cols; maison.classList.toggle('vend', vente); maison.classList.toggle('sur-google', g); maison.classList.toggle('sur-reseaux', r); maison.classList.toggle('en-photo', ph); maison.classList.toggle('gardee', s);
+    while (etages.children.length > nf) etages.lastChild.remove();
+    while (etages.children.length < nf) { var f = document.createElement('div'); f.className = 'fen'; f.append(document.createElement('span')); etages.append(f); }
+    $$('.fen span', etages).forEach(function (e, k) { e.textContent = noms[k] || 'Produits'; });
+  }
+  $('#calcul').addEventListener('input', function (e) {
+    choisi = true;
+    if (e.target.id === 'sim-vente') { taille.max = e.target.checked ? 3 : 10; taille.value = e.target.checked ? memo.produits : memo.pages; }
+    calculer(); resumer();
+  });
+  $('#calcul').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('#sim-demander').addEventListener('click', function () { choisi = true; resumer(); });
+  function resumer() {
+    var metier = b.touche && vu.nom ? vu.nom.toLowerCase() : '';
+    $('#resume').textContent = [metier, choisi ? prix.texte : 'site à définir ensemble'].filter(Boolean).join(', ') + '.';
+    $('#resume-lien').textContent = choisi ? 'Changer' : 'Calculer mon prix';
+  }
+
+  /* ---------- La demande de devis ---------- */
+  var form = $('#contact-form'), envoi = $('#step-send'), etat = $('#form-status'), merci = $('#form-done');
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  function showError(key, message) {
-    var box = $('[data-error="' + key + '"]', form);
-    if (box) box.textContent = message || '';
-    var field = form.elements[key];
-    if (field && field.nodeType === 1) { if (message) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); }
+  function valeur(k) { return form.elements[k].value.trim(); }
+  function erreur(k, message) { $('[data-error="' + k + '"]', form).textContent = message; if (message) form.elements[k].setAttribute('aria-invalid', 'true'); else form.elements[k].removeAttribute('aria-invalid'); return message ? form.elements[k] : null; }
+  function verifier() {
+    var e = valeur('email');
+    var premier = [erreur('name', valeur('name') ? '' : 'Indiquez votre nom.'),
+      erreur('email', !e ? 'Indiquez votre adresse e-mail.' : EMAIL_RE.test(e) ? '' : 'Cette adresse e-mail ne semble pas valide (exemple : nom@domaine.fr).'),
+      erreur('timing', valeur('timing') ? '' : 'Choisissez un délai.')].filter(Boolean)[0];
+    if (premier) premier.focus();
+    return !premier;
   }
-  function validateStep(i) {
-    var pane = panes[i], ok = true, first = null;
-    $$('input[type=radio]', pane).forEach(function (r) { r.name; });
-    var names = {};
-    $$('input[type=radio]', pane).forEach(function (r) { names[r.name] = true; });
-    Object.keys(names).forEach(function (n) {
-      if (!form.querySelector('input[name="' + n + '"]:checked')) { showError(n, 'Choisissez une option pour continuer.'); ok = false; first = first || $('input[name="' + n + '"]', pane); }
-      else showError(n, '');
-    });
-    if (pane.dataset.step === '4') {
-      var name = form.elements.name.value.trim(), email = form.elements.email.value.trim();
-      if (!name) { showError('name', 'Indiquez votre nom.'); ok = false; first = first || form.elements.name; } else showError('name', '');
-      if (!email) { showError('email', 'Indiquez votre adresse e-mail.'); ok = false; first = first || form.elements.email; }
-      else if (!EMAIL_RE.test(email)) { showError('email', 'Cette adresse e-mail ne semble pas valide (exemple : nom@domaine.fr).'); ok = false; first = first || form.elements.email; }
-      else showError('email', '');
-    }
-    if (!ok && first) first.focus();
-    return ok;
+  // Le service de demandes n'accepte que des valeurs connues pour l'activité et le besoin : les mots exacts du visiteur partent dans le message.
+  function demande() {
+    var lignes = [];
+    if (b.touche && vu.nom) lignes.push('Mon activité : ' + vu.nom);
+    if (b.nom.trim() && !b.auto) lignes.push('Mon entreprise : ' + b.nom.trim());
+    if (choisi) lignes.push('Mon estimation : ' + prix.texte + '.');
+    if (valeur('message')) lignes.push((lignes.length ? '\n' : '') + valeur('message'));
+    return { activity: b.touche ? vu.activity : 'Autre activité', service: choisi ? prix.service : 'Autre demande', timing: valeur('timing'), name: valeur('name'), email: valeur('email'), phone: valeur('phone'), message: lignes.join('\n'), website: '' };
   }
-  function goStep(i, focus) {
-    stepNow = Math.max(0, Math.min(panes.length - 1, i));
-    panes.forEach(function (p, k) { p.classList.toggle('is-active', k === stepNow); });
-    $('#step-label').textContent = 'Étape ' + (stepNow + 1) + ' sur ' + panes.length;
-    $('#step-bar').style.width = (stepNow + 1) / panes.length * 100 + '%';
-    btnBack.hidden = stepNow === 0;
-    btnNext.hidden = stepNow === panes.length - 1;
-    btnSend.hidden = stepNow !== panes.length - 1;
-    if (focus) { var f = $('input, textarea', panes[stepNow]); if (f) f.focus({ preventScroll: true }); }
+  function courriel(d) {
+    return ['Bonjour Gabin,', '', d.message, '', 'Activité : ' + d.activity, 'Besoin : ' + d.service, 'Délai souhaité : ' + d.timing, '', 'Nom : ' + d.name, 'E-mail : ' + d.email].concat(d.phone ? 'Téléphone : ' + d.phone : []).join('\n');
   }
-  btnNext.addEventListener('click', function () { if (validateStep(stepNow)) goStep(stepNow + 1, true); });
-  btnBack.addEventListener('click', function () { goStep(stepNow - 1, true); });
-  // Choisir une option efface l'erreur ; sur les étapes à choix unique, Entrée avance.
-  form.addEventListener('change', function (e) { if (e.target.type === 'radio') showError(e.target.name, ''); });
-  form.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && stepNow < panes.length - 1) { e.preventDefault(); btnNext.click(); }
-  });
-  goStep(0, false);
-
-  function buildMessage(f) {
-    var lines = ['Bonjour Gabin,', ''];
-    var msg = String(f.get('message') || '').trim();
-    if (msg) lines.push(msg, '');
-    lines.push('Activité : ' + f.get('activity'), 'Besoin : ' + f.get('service'), 'Délai souhaité : ' + f.get('timing'), '', 'Nom : ' + String(f.get('name')).trim(), 'E-mail : ' + String(f.get('email')).trim());
-    var phone = String(f.get('phone') || '').trim();
-    if (phone) lines.push('Téléphone : ' + phone);
-    return lines.join('\n');
+  function remercier(d, parMail) {
+    var objet = 'Demande de contact StudioGLSC, ' + d.service, texte = courriel(d);
+    $('#done-title').textContent = 'Merci ' + d.name.split(/\s+/)[0] + INSEC + '!';
+    $('#done-text').textContent = parMail ? 'Votre messagerie va s’ouvrir avec le message préparé : il ne reste qu’à l’envoyer pour finaliser votre demande.' : 'Votre demande est bien arrivée. ' + (C.REPLY_DELAY ? 'Je vous réponds ' + C.REPLY_DELAY + '.' : 'Je vous réponds directement.');
+    $('#done-fallback').hidden = !parMail;
+    if (parMail) $('#done-copy').value = 'À : pro@glsc.fr\nObjet : ' + objet + '\n\n' + texte;
+    form.hidden = true; merci.hidden = false; merci.focus({ preventScroll: true }); merci.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
+    if (parMail) location.href = 'mailto:pro@glsc.fr?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(texte);
   }
-  function showDone(f, viaMail, message) {
-    var first = String(f.get('name')).trim().split(/\s+/)[0];
-    $('#done-title').textContent = 'Merci ' + first + ' !';
-    $('#done-text').textContent = viaMail
-      ? 'Votre application de messagerie va s’ouvrir avec le message préparé : il ne reste qu’à l’envoyer pour finaliser votre demande.'
-      : 'Votre demande est bien arrivée. ' + (REPLY_DELAY ? 'Je vous réponds ' + REPLY_DELAY + '.' : 'Je vous réponds directement.');
-    var fb = $('#done-fallback');
-    fb.hidden = !viaMail;
-    if (viaMail) $('#done-copy').value = 'À : pro@glsc.fr\nObjet : Demande de contact StudioGLSC — ' + f.get('service') + '\n\n' + message;
-    form.hidden = true;
-    var done = $('#form-done');
-    done.hidden = false;
-    done.focus({ preventScroll: true });
-    done.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-  }
-  function resetForm() {
-    form.reset(); $$('[aria-invalid]', form).forEach(function (e) { e.removeAttribute('aria-invalid'); });
-    $$('.field-error', form).forEach(function (e) { e.textContent = ''; });
-    $('#form-status').textContent = '';
-    $('#form-done').hidden = true; form.hidden = false; goStep(0, true);
-  }
-  $('#done-restart').addEventListener('click', resetForm);
-  $('#done-copy-btn').addEventListener('click', function () {
-    var box = $('#done-copy'), btn = this;
-    box.select();
-    (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).then(function () { btn.textContent = 'Message copié ✓'; }, function () { document.execCommand && document.execCommand('copy'); btn.textContent = 'Message copié ✓'; });
-  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (stepNow < panes.length - 1) { btnNext.click(); return; }
-    if (!validateStep(stepNow)) return;
-    var f = new FormData(form);
-    if (String(f.get('website') || '')) return; // champ piège : un robot l'a rempli
-    var message = buildMessage(f);
-    var mailto = function () {
-      var subject = 'Demande de contact StudioGLSC — ' + f.get('service');
-      showDone(f, true, message);
-      window.location.href = 'mailto:pro@glsc.fr?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message);
-    };
-    if (!CONTACT_ENDPOINT) { mailto(); return; }
-    btnSend.disabled = true; $('#form-status').textContent = 'Envoi en cours…';
-    var payload = {}; f.forEach(function (v, k) { payload[k] = String(v); });
-    fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json().catch(function () { return {}; }); })
-      .then(function () { btnSend.disabled = false; $('#form-status').textContent = ''; showDone(f, false, message); })
-      .catch(function () { btnSend.disabled = false; $('#form-status').textContent = ''; mailto(); }); // service indisponible : on retombe sur l'e-mail
+    if (!verifier() || form.elements.website.value) return; // champ piège rempli : un robot
+    var d = demande();
+    if (!C.CONTACT_ENDPOINT) { remercier(d, true); return; }
+    envoi.disabled = true; etat.textContent = 'Envoi en cours…';
+    fetch(C.CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return false; })
+      .catch(function () { return true; }) // service indisponible : on retombe sur l'e-mail
+      .then(function (parMail) { envoi.disabled = false; etat.textContent = ''; remercier(d, parMail); });
+  });
+  $('#done-restart').addEventListener('click', function () { form.reset(); ['name', 'email', 'timing'].forEach(function (k) { erreur(k, ''); }); merci.hidden = true; form.hidden = false; form.elements.name.focus(); });
+  $('#done-copy-btn').addEventListener('click', function () {
+    var boite = $('#done-copy'), x = this, fait = function () { x.textContent = 'Message copié'; };
+    boite.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(boite.value) : Promise.reject()).then(fait, function () { document.execCommand('copy'); fait(); });
   });
 
-  /* ---------- Estimation de prix (tarifs : window.OFFRES, généré depuis tools/content/offres.mjs) ---------- */
-  var estimate = $('#estimate'), O = window.OFFRES;
-  function money(n) { return n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0') + ' €'; }
-  function checked(name) { return estimate.querySelector('input[name="' + name + '"]:checked').value; }
-  var SERVICE_OF = { express: 'Express', pack: 'Pack Lancement', vitrine: 'Vitrine', boutique: 'Boutique en ligne' };
-  var summary = '';
-  function updateEstimate() {
-    var site = checked('est-site'), plan = checked('est-plan'), bill = plan === 'none' ? 'month' : checked('est-bill');
-    $$('fieldset[data-for]', estimate).forEach(function (f) { f.hidden = f.dataset.for !== site; });
-    $$('fieldset[data-for-plan]', estimate).forEach(function (f) { f.hidden = plan === 'none'; });
-    $$('[data-hide-for]', estimate).forEach(function (l) {
-      var hide = l.dataset.hideFor.split(' ').indexOf(site) >= 0; l.hidden = hide;
-      var i = l.querySelector('input'); if (hide && i.checked) i.checked = false;
-    });
-    var none = $('.est-none', estimate); if (none) none.hidden = $$('.est-chip:not([hidden])', estimate).length > 0;
-    var lines = [], lo = 0, hi = 0, open = false, quote = site === 'vitrine' || site === 'boutique';
-    if (site === 'express') { lines.push(['Express', money(O.express)]); lo = hi = O.express; }
-    else if (site === 'pack') { lines.push(['Pack Lancement', money(O.pack)]); lo = hi = O.pack; }
-    else {
-      var t = site === 'vitrine' ? O.vitrine[+checked('est-pages')] : O.boutique[+checked('est-prod')];
-      lines.push([(site === 'vitrine' ? 'Vitrine · ' : 'Boutique · ') + t[2], t[1] ? money(t[0]) + ' à ' + money(t[1]) : 'dès ' + money(t[0])]);
-      lo = t[0]; hi = t[1]; open = !t[1];
-    }
-    $$('input[name="est-opt"]:checked', estimate).forEach(function (i) { var o = O.options[i.value]; lines.push([o.name, money(o.price)]); lo += o.price; if (hi != null) hi += o.price; });
-    var ref = estimate.querySelector('input[name="est-ref"]').checked;
-    if (ref) { lines.push(['Parrainage', '− ' + money(O.filleul)]); lo -= O.filleul; if (hi != null) hi -= O.filleul; }
-    var sub = 0;
-    if (plan !== 'none') {
-      var sp = O.serenite[plan]; sub = bill === 'year' ? sp.year : 12 * sp.month;
-      lines.push(['Sérénité ' + sp.name + (bill === 'year' ? ' (2 mois offerts)' : ' (12 × ' + money(sp.month) + ')'), money(sub)]);
-    }
-    $('#est-label').textContent = quote ? 'Estimation de départ' : 'Votre première année';
-    $('#est-total').textContent = !quote ? money(lo + sub) : open ? 'Dès ' + money(lo + sub) : money(lo + sub) + ' – ' + money(hi + sub);
-    $('#est-note').textContent = quote
-      ? 'Estimation indicative, le prix exact est précisé dans un devis gratuit avant tout démarrage. Prix TTC : TVA non applicable (art. 293 B du CGI).'
-      : 'Prix TTC : TVA non applicable (franchise en base, article 293 B du CGI). Estimation indicative, le devis fait foi.';
-    var ul = $('#est-lines'); ul.textContent = '';
-    lines.forEach(function (l) { var li = document.createElement('li'); var a = document.createElement('span'); a.textContent = l[0]; var b = document.createElement('span'); b.textContent = l[1]; li.append(a, b); ul.append(li); });
-    summary = 'Mon estimation : ' + lines.map(function (l) { return l[0] + ' ' + l[1]; }).join(' ; ') + ' → ' + $('#est-total').textContent + '.';
-  }
-  estimate.addEventListener('change', updateEstimate);
-  updateEstimate();
-  function chooseService(name, note) {
-    var r = form.querySelector('input[name="service"][value="' + name + '"]'); if (r) r.checked = true;
-    if (resetNeeded()) resetForm();
-    var msg = form.querySelector('[name="message"]'); if (msg && note && !msg.value.trim()) msg.value = note;
-    $('#contact').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-    goStep(2, false);
-    if (!form.querySelector('input[name="activity"]:checked')) goStep(0, false);
-  }
-  $('#est-cta').addEventListener('click', function () { chooseService(SERVICE_OF[checked('est-site')], summary); });
-  // Les cartes Vitrine et Boutique ouvrent l'estimation avec la bonne formule
-  $$('[data-pick]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var r = estimate.querySelector('input[name="est-site"][value="' + a.dataset.pick + '"]'); if (r) { r.checked = true; updateEstimate(); }
-      e.preventDefault(); estimate.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    });
-  });
-  $$('[data-choose]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); chooseService(a.dataset.choose); }); });
-  function resetNeeded() { return form.hidden; }
-
-  /* ---------- Démos en direct : liste de cartes + appareil au choix ---------- */
-  var show = $('#showcase');
-  if (show) {
-    var tabs = $$('.sc-tab', show), screen = $('#demo-screen'), openLink = $('#demo-open'), feats = $('#sc-feats'), urlBar = $('#sc-url');
-    var devBtns = $$('.sc-switch button', show), cur = 0, device = 'phone', started = false;
-    var SIZE = { phone: [390, 800], desktop: [1280, 800] };
-    function fit() {
-      var wrap = $('.sc-device', show), avail = Math.max(240, wrap.clientWidth - 24), d = SIZE[device];
-      var w = device === 'phone' ? Math.min(300, avail - 20) : avail - 22;
-      screen.style.setProperty('--iw', d[0]); screen.style.setProperty('--ih', d[1]); screen.style.setProperty('--s', (w / d[0]).toFixed(4));
-    }
-    function load(i, instant) {
-      cur = i; var t = tabs[i], url = t.dataset.demo;
-      tabs.forEach(function (x, k) { x.setAttribute('aria-selected', String(k === i)); x.tabIndex = k === i ? 0 : -1; });
-      $('#sc-panel').setAttribute('aria-labelledby', t.id); openLink.href = url; urlBar.textContent = 'studio.glsc.fr' + url;
-      feats.textContent = ''; t.dataset.features.split('|').forEach(function (f) { var li = document.createElement('li'); li.textContent = f; feats.append(li); });
-      var old = $('iframe', screen), frame = document.createElement('iframe');
-      frame.src = url; frame.title = 'Démo : ' + t.dataset.title + ', ' + t.dataset.name; frame.loading = 'eager';
-      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
-      frame.addEventListener('load', function () { requestAnimationFrame(function () { frame.classList.add('ready'); var ph = $('.demo-placeholder', screen); if (ph) ph.remove(); if (old) setTimeout(function () { old.remove(); }, 450); }); });
-      screen.append(frame);
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { if (i !== cur || !started) { started = true; load(i); } });
-      t.addEventListener('keydown', function (e) {
-        var k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!k) return;
-        e.preventDefault(); var n = (i + k + tabs.length) % tabs.length; tabs[n].focus(); tabs[n].click();
-      });
-    });
-    devBtns.forEach(function (b) { b.addEventListener('click', function () { device = b.dataset.device; show.dataset.device = device; devBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); fit(); }); });
-    fit(); addEventListener('resize', fit);
-    /* La première démo ne se charge que lorsque la zone devient visible. */
-    var launch = function () { if (started) return; started = true; load(0); };
-    if ('IntersectionObserver' in window) { var vio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { vio.disconnect(); launch(); } }, { rootMargin: '200px' }); vio.observe(show); } else launch();
-  }
-
-  /* ---------- Film de présentation : choix de la durée et du format ---------- */
-  var film = $('#film-box'), video = $('#film-video');
-  if (film && video) {
-    var opts = $('.film-opts', film); opts.hidden = false;
-    var swap = function () {
-      var base = '/assets/video/studioglsc-' + (film.dataset.len === 'short' ? 'court' : 'complet') + '-' + film.dataset.fmt;
-      video.pause(); video.poster = base + '.webp'; $('source', video).src = base + '.mp4'; video.load();
-    };
-    $$('button', opts).forEach(function (b) {
-      b.addEventListener('click', function () {
-        var k = b.dataset.len ? 'len' : 'fmt'; film.dataset[k] = b.dataset[k];
-        $$('button[data-' + k + ']', opts).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); swap();
-      });
-    });
-  }
-
+  if (coche('vente')) taille.max = 3; // case gardée cochée par le navigateur après un retour en arrière
+  calculer(); boutique(); selonTheme();
 })();
