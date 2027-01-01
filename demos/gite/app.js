@@ -78,15 +78,6 @@
   $('#s-reset').addEventListener('click', function () { $('#s-done').hidden = true; a = b = null; paint(); summary(); });
   render(); summary();
 
-  /* ---------- Galerie horizontale ---------- */
-  var rail = $('#rail'), step = function () { return Math.min(rail.clientWidth * .7, 640) + 16; };
-  $('#g-prev').addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: D.calm ? 'auto' : 'smooth' }); });
-  $('#g-next').addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: D.calm ? 'auto' : 'smooth' }); });
-  rail.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); $('#g-next').click(); } if (e.key === 'ArrowLeft') { e.preventDefault(); $('#g-prev').click(); } });
-  var drag = null; rail.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, s: rail.scrollLeft }; rail.style.scrollSnapType = 'none'; rail.setPointerCapture(e.pointerId); });
-  rail.addEventListener('pointermove', function (e) { if (drag) rail.scrollLeft = drag.s - (e.clientX - drag.x); });
-  var endDrag = function () { if (!drag) return; drag = null; rail.style.scrollSnapType = ''; }; rail.addEventListener('pointerup', endDrag); rail.addEventListener('pointercancel', endDrag);
-
   /* ---------- Plan ---------- */
   var P = { plage: [90, 250, 'Plage'], pain: [215, 150, 'Boulangerie'], port: [420, 110, 'Port'], alignements: [250, 355, 'Alignements'] }, pts = $('#pts');
   Object.keys(P).forEach(function (k) {

@@ -6,7 +6,7 @@ import { ABO, T } from '../content/offres.mjs';
 const sansInsec = (s) => s.replace(/\u00a0/g, ' ');
 const ariane = (nom, path) => fil([['Accueil', '/'], [nom, path]]);
 const NOMS = { restaurant: 'Restaurant', coiffeur: 'Coiffeur', btp: 'Artisan', gite: 'Gîte', photographe: 'Photographe', club: 'Salle de concert' };
-const TELEPHONES = ['btp', 'gite', 'restaurant', 'club', 'coiffeur']; // de gauche à droite ; sur téléphone, seuls les trois du milieu
+const TELEPHONES = ['btp', 'gite', 'restaurant', 'coiffeur', 'club', 'photographe']; // de gauche à droite ; l'écran (trois hauteurs de page) défile au survol
 
 export function accueil(villes) {
   page({
@@ -19,9 +19,10 @@ export function accueil(villes) {
       email: 'pro@glsc.fr', telephone: CFG.phone, areaServed: ['Bretagne', ...villes.map((v) => v.name)], sameAs, founder: { '@type': 'Person', name: 'Gabin Lescoat', url: 'https://glsc.fr/' },
       makesOffer: [['Site internet', ABO.site], ['Boutique en ligne', ABO.boutique]].map(([name, prix]) => ({ '@type': 'Offer', name, priceSpecification: { '@type': 'UnitPriceSpecification', price: String(prix), priceCurrency: 'EUR', unitCode: 'MON' } })),
     }],
-    corps: `<div class="wrap centre"><h1>Création de sites internet</h1><p class="sous">Artisans, commerçants, associations. En Bretagne.</p>
-${lignePrix}
-<ul class="telephones">${TELEPHONES.map((d) => `<li><a href="/demos/${d}/"><img src="/assets/img/demo-${d}-mobile.webp" width="390" height="844" alt="Démo : ${NOMS[d].toLowerCase()}"></a></li>`).join('')}</ul></div>`,
+    corps: `<section class="vitrine centre"><h1>Création de sites internet</h1><p class="sous">Artisans, commerçants, associations. En Bretagne.</p>
+${lignePrix}</section>
+<ul class="telephones">${TELEPHONES.map((d) => `<li><a href="/demos/${d}/"><span class="ecran"><img src="/assets/img/demo-${d}-mobile.webp" width="390" height="2532" alt=""></span>${NOMS[d]}</a></li>`).join('')}</ul>
+<p class="exemples">Ce sont des exemples. Cliquez pour les visiter.</p>`,
   });
 }
 

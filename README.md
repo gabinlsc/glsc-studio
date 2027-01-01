@@ -72,7 +72,7 @@ Le tout tourne aussi sur chaque PR (`.github/workflows/check.yml`). Si Chromium 
 ## Démos
 
 - Contenu de la liste : `tools/content/demos.mjs`. La page `/demos/` et l'accueil sont régénérés par `node tools/build-site.mjs`.
-- Visuels : `python3 tools/build-demo-images.py` (paysages et affiches illustrés, sans banque d'images ni photo) ; vitrines (ordinateur et téléphone) : `CHROMIUM_PATH=… node tools/build-demo-thumbs.mjs`.
+- Chaque démo a son propre univers (couleurs, lettres, mise en page) : ne pas les rapprocher. Photos Unsplash : `bash tools/build-demo-photos.sh`, puis `python3 tools/build-demo-avant.py` pour la façade « avant » de l'artisan ; vitrines (ordinateur et téléphone) : `CHROMIUM_PATH=… node tools/build-demo-thumbs.mjs`.
 - Chaque démo est fictive, `noindex`, sans requête externe ni script en ligne (elle passe sous la CSP de production) ; ses formulaires sont simulés.
 - Tests : `tests/demos.mjs` (parcours de chaque démo), `tests/csp.mjs` et `tests/a11y.mjs` (toutes les démos).
 

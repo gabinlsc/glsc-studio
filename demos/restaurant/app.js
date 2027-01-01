@@ -8,9 +8,9 @@
   /* ---------- Ouvert / fermé, calculé sur l'heure du visiteur ---------- */
   function status(now) {
     var day = now.getDay(), h = now.getHours() + now.getMinutes() / 60, slots = HOURS[day] || [];
-    for (var i = 0; i < slots.length; i++) if (h >= slots[i][0] && h < slots[i][1]) return { open: true, text: 'Ouvert · jusqu’à ' + slots[i][1] + ' h' };
-    for (var j = 0; j < slots.length; j++) if (h < slots[j][0]) return { open: false, text: 'Fermé · ouvre à ' + slots[j][0] + ' h' };
-    for (var k = 1; k <= 7; k++) { var d = (day + k) % 7; if (HOURS[d]) return { open: false, text: 'Fermé · ouvre ' + (k === 1 ? 'demain' : DAYS[d]) + ' à ' + HOURS[d][0][0] + ' h' }; }
+    for (var i = 0; i < slots.length; i++) if (h >= slots[i][0] && h < slots[i][1]) return { open: true, text: 'Ouvert jusqu’à ' + slots[i][1] + ' h' };
+    for (var j = 0; j < slots.length; j++) if (h < slots[j][0]) return { open: false, text: 'Fermé, ouvre à ' + slots[j][0] + ' h' };
+    for (var k = 1; k <= 7; k++) { var d = (day + k) % 7; if (HOURS[d]) return { open: false, text: 'Fermé, ouvre ' + (k === 1 ? 'demain' : DAYS[d]) + ' à ' + HOURS[d][0][0] + ' h' }; }
     return { open: false, text: 'Fermé' };
   }
   var pill = $('#open-pill'), st = status(new Date());
@@ -38,7 +38,7 @@
   var fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var dates = [];
-  for (var i = 0; i < 21 && dates.length < 14; i++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); if (HOURS[d.getDay()]) dates.push(d); }
+  for (var i = 0; i < 21 && dates.length < 14; i++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); if (HOURS[d.getDay()] && slotsFor(d).some(function (s) { return !s.full; })) dates.push(d); } // un jour sans horaire libre n’est pas proposé
   dates.forEach(function (d, i) { var o = document.createElement('option'); o.value = i; o.textContent = cap(fmt.format(d)); sel.append(o); });
   function seed(date, h, m) { var s = date.getDate() * 31 + date.getMonth() * 7 + h * 13 + m; return (s * 2654435761 % 100) / 100; }
   function slotsFor(date) {

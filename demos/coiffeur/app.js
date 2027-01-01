@@ -51,7 +51,7 @@
   /* ---------- Rendez-vous ---------- */
   var presta = $('#r-presta'), daysBox = $('#r-days'), timesBox = $('#r-times'), day = 0, time = null, now = new Date(), days = [];
   var wd = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }), long = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  for (var i = 0; i < 14 && days.length < 7; i++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); if (d.getDay() !== 0 && d.getDay() !== 1) days.push(d); }
+  for (var i = now.getHours() >= 15 ? 1 : 0; i < 15 && days.length < 7; i++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); if (d.getDay() !== 0 && d.getDay() !== 1) days.push(d); }
   function radio(group, sel) { $$('[role=radio]', group).forEach(function (b) { b.setAttribute('aria-checked', String(b === sel)); }); }
   $$('[role=radio]', presta).forEach(function (b) { b.addEventListener('click', function () { radio(presta, b); times(); summary(); }); });
   days.forEach(function (d, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(i === 0)); b.setAttribute('aria-label', long.format(d)); var s = document.createElement('small'), n = document.createElement('b'); s.textContent = wd.format(d).replace('.', ''); n.textContent = d.getDate(); b.append(s, n); b.addEventListener('click', function () { day = i; radio(daysBox, b); times(); summary(); }); daysBox.append(b); });

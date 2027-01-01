@@ -26,6 +26,13 @@ for (const path of DEMO_PAGES) {
 }
 ok('démos : sans erreur, sans requête externe, sans débordement mobile, marquées « fictives » et noindex');
 
+// 1 bis. six univers : jamais la même police de titre d’une démo à l’autre, et une photo chacune
+{
+  const titres = [], images = [];
+  for (const path of DEMO_PAGES) { const { pg, ctx } = await open(path); titres.push(await pg.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily)); images.push(await pg.evaluate(() => document.querySelector('main img').getAttribute('src'))); await ctx.close(); }
+  assert.equal(new Set(titres).size, DEMO_PAGES.length, `polices de titre : ${titres.join(' | ')}`); assert.equal(images.every(Boolean), true); ok('démos : six polices de titre différentes, chacune avec sa photo');
+}
+
 // 2. mouvement réduit : tout est visible sans animation
 for (const path of DEMO_PAGES) {
   const { pg, ctx } = await open(path, { width: 1280, height: 800 }, { reducedMotion: 'reduce' });
