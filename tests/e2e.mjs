@@ -28,10 +28,10 @@ await pg.goto(base + '/cgv.html'); assert.equal(await pg.textContent('.onglets [
 
 // ---------------- le prix : le même partout, aucune trace des anciennes formules
 await pg.goto(base + '/prix/'); const prix = await texte('main');
-for (const t of [SITE, BOUTIQUE, plat(T.anSite), plat(T.anBoutique), 'Hébergement', 'Nom de domaine', 'Le site reste à vous']) assert.ok(prix.includes(t), t);
+for (const t of [SITE, BOUTIQUE, plat(T.anSite), plat(T.anBoutique), 'Hébergement', 'Nom de domaine', 'Création de la fiche Google', `${ABO.minutes} minutes de modifications par mois`, `${ABO.produits} produits`, 'le site et le nom de domaine sont à vous']) assert.ok(prix.includes(t), t);
 assert.equal(ABO.site * ABO.mois, +plat(T.anSite).replace(/\D/g, '')); ok('prix : les deux abonnements, leur total sur un an et ce qui est compris');
 await pg.goto(base + '/cgv.html'); const cgv = await texte('main');
-for (const t of [`${SITE} par mois`, `${BOUTIQUE} par mois`, plat(T.anSite), plat(T.anBoutique), `${ABO.minutes} minutes`, 'douze mois', '14 jours']) assert.ok(cgv.includes(t), 'CGV : ' + t); ok('conditions de vente : mêmes prix, même durée que la page Prix');
+for (const t of [`${SITE} par mois`, `${BOUTIQUE} par mois`, plat(T.anSite), plat(T.anBoutique), `${ABO.minutes} minutes`, `${ABO.produits} produits`, `${plat(T.heure)} de l'heure`, 'virement permanent', 'douze mois', '14 jours']) assert.ok(cgv.includes(t), 'CGV : ' + t); ok('conditions de vente : mêmes prix, même durée que la page Prix');
 for (const p of PAGES.filter((x) => !/^\/(demos\/.|introuvable)/.test(x))) { const html = plat(readFileSync(join(ROOT, p.endsWith('/') ? p + 'index.html' : p), 'utf8')); assert.doesNotMatch(html, /\b(590|790|990|1 490) €|Sérénité|Pack Lancement|Express\b|\{\{/, p); } ok('aucun ancien prix ni ancienne formule');
 // le prix mensuel n'est jamais montré seul : la durée minimale l'accompagne dans la page, et dans chaque titre ou description qui le cite
 for (const p of PAGES.filter((x) => !/^\/(demos\/.|introuvable)/.test(x))) {

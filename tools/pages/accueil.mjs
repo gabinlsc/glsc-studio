@@ -30,9 +30,9 @@ export function prix() {
     path: '/prix/', title: 'Prix d’un site internet', search: ['prix', 'tarif', 'abonnement', 'mois', 'boutique', 'hébergement', 'devis'], jsonld: [ariane('Prix', '/prix/')],
     desc: sansInsec(`Site internet : ${T.site} par mois. Boutique en ligne : ${T.boutique} par mois. Hébergement, nom de domaine et petites modifications compris. Un an minimum.`),
     corps: `<div class="wrap centre"><h1>Prix</h1>
-<div class="duo"><section class="feuille offre"><h2>Site internet</h2><p class="montant">${T.site}</p><p>par mois</p><p class="discret">${T.pages} pages maximum</p></section><section class="feuille offre"><h2>Boutique en ligne</h2><p class="montant">${T.boutique}</p><p>par mois</p><p class="discret">Pour vendre vos produits</p></section></div>
-<div class="feuille duo"><section><h2>Compris</h2><ul class="coches"><li>Création du site</li><li>Nom de domaine</li><li>Hébergement</li><li>Petites modifications</li></ul></section>
-<section><h2>Un an minimum</h2><p>${T.anSite} pour un site, ${T.anBoutique} pour une boutique.</p><p>Ensuite, vous arrêtez quand vous voulez. Le site reste à vous.</p></section></div>
+<div class="duo"><section class="feuille offre"><h2>Site internet</h2><p class="montant">${T.site}</p><p>par mois</p><p class="discret">${T.pages} pages maximum</p></section><section class="feuille offre"><h2>Boutique en ligne</h2><p class="montant">${T.boutique}</p><p>par mois</p><p class="discret">${T.produits} produits, paiement en ligne</p></section></div>
+<div class="feuille duo"><section><h2>Compris</h2><ul class="coches"><li>Création du site</li><li>Nom de domaine</li><li>Hébergement</li><li>Création de la fiche Google</li><li>${T.minutes} minutes de modifications par mois</li></ul></section>
+<section><h2>Un an minimum</h2><p>${T.anSite} pour un site, ${T.anBoutique} pour une boutique.</p><p>Après un an, le site et le nom de domaine sont à vous.</p><p>Ensuite, vous arrêtez par e-mail, à la fin du mois payé.</p></section></div>
 <p class="appel">${appeler}</p></div>`,
   });
 }
