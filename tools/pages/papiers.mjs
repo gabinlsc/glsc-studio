@@ -31,7 +31,7 @@ export function papiers() {
     if (inconnus.length) throw new Error(`${p.fichier} : note « En clair » sans article (${inconnus})`);
     const note = (a) => (p.clair?.[a.id] ? `<p class="clair"><strong>En clair</strong>${p.clair[a.id]}</p>` : '');
     page({
-      path: `/${p.fichier}.html`, title: `${p.titre} · StudioGLSC`, desc: p.desc, ogDesc: p.ogDesc, search: p.search, styles: ['/legal.css'], finDePage: { seul: true },
+      path: `/${p.fichier}.html`, title: `${p.titre} · StudioGLSC`, desc: p.desc, ogDesc: p.ogDesc, search: p.search, classe: 'simple', styles: ['/legal.css', '/assets/simple.css'], finDePage: { seul: true },
       corps: `<section class="haut"><div class="wrap ouverture"><nav class="puces onglets" aria-label="Documents légaux">${PAPIERS.map((x) => `<a href="/${x.fichier}.html"${x === p ? ' aria-current="page"' : ''}>${x.onglet}</a>`).join('')}</nav><h1>${p.titre}</h1><p class="chapeau">${chapeau}</p><p class="maj">${p.clair ? 'En marge, ce que ça veut dire. Seul le texte complet fait foi. ' : ''}Dernière mise à jour : ${p.maj}.</p></div></section>
 <div class="wrap loi"><details class="plan-loi" open><summary>Les ${articles.length} articles</summary><ol>${articles.map((a) => `<li><a href="#${a.id}">${a.titre}</a></li>`).join('')}</ol></details>
 <div class="legal-body">${articles.map((a) => `<section${note(a) ? ' class="annote"' : ''}><div>${a.html.trim()}</div>${note(a)}</section>`).join('\n')}</div></div>`,

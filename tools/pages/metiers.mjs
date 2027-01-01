@@ -13,7 +13,7 @@ const corps = (m, METIERS, { index }) => `<section class="haut metier"><div clas
 <div><h2>Ce qu’ils cherchent en arrivant</h2><ul class="bulles">${m.searches.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><div class="gens" aria-hidden="true">${[D.NOAM, D.YANN, D.LEA].map((p) => `<span>${D.personnage(p)}</span>`).join('')}</div></div></div></div><div class="sol"></div></section>
 <section class="section wrap duo centre">${TELEPHONE}<div class="large"><h2>Six choses à mettre en vitrine.</h2><div class="vitrines">${m.must.map(([t, p], i) => `<details${i ? '' : ' open'}><summary>${esc(t)}</summary><p>${esc(p)}</p></details>`).join('')}</div></div></section>
 <section class="sombre"><div class="wrap duo"><h2>Et ce qu’on laisse à la cave.</h2><ul class="cave large">${m.avoid.map((a) => `<li>${D.CROIX}<span>${esc(a)}</span></li>`).join('')}</ul></div></section>
-<section class="pale"><div class="wrap duo"><div><h2>Quelle taille de boutique ?</h2><p class="fit">${esc(m.fit)}</p><a class="btn btn-bleu" href="/#offres">Calculer mon prix</a></div><div>${questions(m.faq)}</div></div></section>`;
+<section class="pale"><div class="wrap duo"><div><h2>Quelle taille de boutique ?</h2><p class="fit">${esc(m.fit)}</p><a class="btn btn-bleu" href="/prix/">Calculer mon prix</a></div><div>${questions(m.faq)}</div></div></section>`;
 
 export function metiers(METIERS, AUTRE, ARTICLES, prixExpress) {
   for (const m of METIERS) {

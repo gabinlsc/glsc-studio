@@ -10,8 +10,7 @@ import { ARTICLES as ARTICLES_BRUT } from './content/blog.mjs';
 import { DEMOS } from './content/demos.mjs';
 import * as OF from './content/offres.mjs';
 import { CFG, ORIGIN, ROOT, registre } from './gabarit.mjs';
-import { accueil } from './pages/accueil.mjs';
-import { demos } from './pages/demos.mjs';
+import { accueil, contact, demos, prix } from './pages/accueil.mjs';
 import { journal } from './pages/journal.mjs';
 import { marque } from './pages/marque.mjs';
 import { metiers } from './pages/metiers.mjs';
@@ -30,10 +29,12 @@ const remplir = (v) => {
 };
 const METIERS = remplir(METIERS_BRUT), VILLES = remplir(VILLES_BRUT), ARTICLES = remplir(ARTICLES_BRUT);
 
-for (const d of ['a-propos', 'sites-pour', 'creation-site-web', 'blog', 'marque', 'suivi']) rmSync(join(ROOT, d), { recursive: true, force: true });
+for (const d of ['prix', 'contact', 'a-propos', 'sites-pour', 'creation-site-web', 'blog', 'marque', 'suivi']) rmSync(join(ROOT, d), { recursive: true, force: true });
 
 accueil(VILLES);
+prix();
 demos(DEMOS);
+contact();
 metiers(METIERS, remplir(AUTRE_METIER), ARTICLES, OF.GAMMES[0].price);
 villes(VILLES, AILLEURS);
 journal(ARTICLES, METIERS);
@@ -52,9 +53,7 @@ const adresses = ['/', ...registre.map((r) => r.path)];
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${adresses.map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <lastmod>${CFG.date}</lastmod>\n    <changefreq>${LEGAL.test(p) ? 'yearly' : 'monthly'}</changefreq>\n    <priority>${priorite(p)}</priority>\n  </url>`).join('\n')}\n</urlset>\n`);
 
 const cherchables = [
-  { path: '/', title: 'Accueil', desc: 'La rue des démos, les prix, le contact', keywords: 'accueil tarifs devis contact offres' },
-  { path: '/#offres', title: 'Tarifs et forfaits', desc: `Express ${OF.T.express}, Pack Lancement ${OF.T.pack}, vitrine dès ${OF.T.vitrine}, boutique dès ${OF.T.boutique}, abonnements dès ${OF.T.sMin} par mois`.replace(/\u00a0/g, ' '), keywords: 'prix tarif forfait hébergement pack lancement parrainage options' },
-  { path: '/#contact', title: 'Demander un devis', desc: 'Le premier échange est gratuit', keywords: 'contact devis téléphone email' },
+  { path: '/', title: 'Accueil', desc: 'Création de sites internet en Bretagne', keywords: 'accueil' },
   ...registre,
 ];
 writeFileSync(join(ROOT, 'assets/search-index.json'), JSON.stringify(cherchables.map((r) => ({ u: r.path, t: r.title.replace(' · StudioGLSC', ''), d: r.desc, k: r.keywords }))));
