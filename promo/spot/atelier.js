@@ -163,8 +163,8 @@ function fin(t, a, mascotte) { // 4 s : l'offre, l'adresse, et la mascotte du sp
   const u = t - a; rect(0, 0, W, H, bleu);
   const l = (txt, y, taille, q) => { const k = saute(p(u, q, q + .28)); if (k > 0) avec(() => { X.beginPath(); X.rect(0, y - taille * .95, W, taille * 1.3); X.clip(); mot(txt, 540, y + (1 - k) * taille, taille, blanc); }); };
   l('Votre site', 440, 196, 0); l('en ligne pour', 610, 160, .12);
-  const k = saute(p(u, .5, .8)); if (k > 0) avec(() => { place(540, 940, k * (1 + .02 * Math.sin((u - .8) * TAU * 2) * (u > .8 ? 1 : 0)), (1 - k) * -.2); mot(window.OFFRES.express + ' €', 0, 0, 340, lampe, { l: -.05 }); });
-  const q = sort(p(u, 1, 1.35)); avec(() => { X.globalAlpha = q; X.translate(0, (1 - q) * 60); mot('Une page, payée une fois. Première version', 540, 1040, 40, pale, { f: 'Inter', g: 500, l: -.02 }); mot('en 48 h ouvrées après réception de vos contenus.', 540, 1094, 40, pale, { f: 'Inter', g: 500, l: -.02 }); });
+  const k = saute(p(u, .5, .8)); if (k > 0) avec(() => { place(540, 940, k * (1 + .02 * Math.sin((u - .8) * TAU * 2) * (u > .8 ? 1 : 0)), (1 - k) * -.2); mot(window.OFFRES.site + ' €', 0, 0, 340, lampe, { l: -.05 }); });
+  const q = sort(p(u, 1, 1.35)); avec(() => { X.globalAlpha = q; X.translate(0, (1 - q) * 60); mot('par mois, un an minimum', 540, 1056, 66, blanc, { f: 'Inter', g: 600, l: -.03 }); mot('Nom de domaine et hébergement compris.', 540, 1126, 40, pale, { f: 'Inter', g: 500, l: -.02 }); });
   const r = saute(p(u, 1.5, 1.8)); if (r > 0) avec(() => { place(540, 1250, r); X.font = '700 92px ID'; X.letterSpacing = '-3.7px'; const L = X.measureText('studio.glsc.fr').width + 222; rect(-L / 2, -92, L, 184, blanc, 28); avec(() => { place(-L / 2 + 30, -62, 124 / 64); rect(0, 0, 64, 64, bleu, 16); trace(LOGO, blanc); }); mot('studio.glsc.fr', -L / 2 + 180, 30, 92, encre, { a: 'left' }); });
   rect(0, 1700, W, 220, profond); mascotte(u);
 }

@@ -6,22 +6,23 @@ import { ABO, T } from '../content/offres.mjs';
 const sansInsec = (s) => s.replace(/\u00a0/g, ' ');
 const ariane = (nom, path) => fil([['Accueil', '/'], [nom, path]]);
 const NOMS = { restaurant: 'Restaurant', coiffeur: 'Coiffeur', btp: 'Artisan', gite: 'Gîte', photographe: 'Photographe', club: 'Salle de concert' };
-const TELEPHONES = ['btp', 'gite', 'restaurant', 'club', 'coiffeur']; // de gauche à droite ; sur téléphone, seuls les trois du milieu
+const TELEPHONES = ['btp', 'gite', 'restaurant', 'coiffeur', 'club', 'photographe']; // de gauche à droite ; l'écran (trois hauteurs de page) défile au survol
 
 export function accueil(villes) {
   page({
     path: '/', classe: 'accueil', search: null,
-    title: sansInsec(`Création de sites internet en Bretagne, ${T.site} par mois · StudioGLSC`),
+    title: sansInsec('StudioGLSC, création de sites internet pour artisans et commerçants'),
     desc: sansInsec(`Création de sites internet pour artisans, commerçants et associations en Bretagne. ${T.site} par mois, un an minimum. Gabin Lescoat, ${TEL.texte}.`),
-    ogTitle: 'Création de sites internet', ogDesc: sansInsec(`${T.site} par mois. Artisans, commerçants et associations en Bretagne.`),
+    ogTitle: 'Création de sites internet', ogDesc: sansInsec(`${T.site} par mois, un an minimum. Artisans, commerçants et associations en Bretagne.`),
     jsonld: [{
       '@type': 'ProfessionalService', name: 'StudioGLSC', url: ORIGIN + '/', description: 'Création de sites internet pour artisans, commerçants et associations en Bretagne.',
       email: 'pro@glsc.fr', telephone: CFG.phone, areaServed: ['Bretagne', ...villes.map((v) => v.name)], sameAs, founder: { '@type': 'Person', name: 'Gabin Lescoat', url: 'https://glsc.fr/' },
       makesOffer: [['Site internet', ABO.site], ['Boutique en ligne', ABO.boutique]].map(([name, prix]) => ({ '@type': 'Offer', name, priceSpecification: { '@type': 'UnitPriceSpecification', price: String(prix), priceCurrency: 'EUR', unitCode: 'MON' } })),
     }],
-    corps: `<div class="wrap centre"><h1>Création de sites internet</h1><p class="sous">Artisans, commerçants, associations. En Bretagne.</p>
-${lignePrix}
-<ul class="telephones">${TELEPHONES.map((d) => `<li><a href="/demos/${d}/"><img src="/assets/img/demo-${d}-mobile.webp" width="390" height="844" alt="Démo : ${NOMS[d].toLowerCase()}"></a></li>`).join('')}</ul></div>`,
+    corps: `<section class="vitrine centre"><h1>Création de sites internet</h1><p class="sous">Artisans, commerçants, associations. En Bretagne.</p>
+${lignePrix}</section>
+<ul class="telephones">${TELEPHONES.map((d) => `<li><a href="/demos/${d}/"><span class="ecran"><img src="/assets/img/demo-${d}-mobile.webp" width="390" height="2532" alt=""></span>${NOMS[d]}</a></li>`).join('')}</ul>
+<p class="exemples">Ce sont des exemples. Cliquez pour les visiter.</p>`,
   });
 }
 
@@ -30,9 +31,9 @@ export function prix() {
     path: '/prix/', title: 'Prix d’un site internet', search: ['prix', 'tarif', 'abonnement', 'mois', 'boutique', 'hébergement', 'devis'], jsonld: [ariane('Prix', '/prix/')],
     desc: sansInsec(`Site internet : ${T.site} par mois. Boutique en ligne : ${T.boutique} par mois. Hébergement, nom de domaine et petites modifications compris. Un an minimum.`),
     corps: `<div class="wrap centre"><h1>Prix</h1>
-<div class="duo"><section class="feuille offre"><h2>Site internet</h2><p class="montant">${T.site}</p><p>par mois</p><p class="discret">${T.pages} pages maximum</p></section><section class="feuille offre"><h2>Boutique en ligne</h2><p class="montant">${T.boutique}</p><p>par mois</p><p class="discret">Pour vendre vos produits</p></section></div>
-<div class="feuille duo"><section><h2>Compris</h2><ul class="coches"><li>Création du site</li><li>Nom de domaine</li><li>Hébergement</li><li>Petites modifications</li></ul></section>
-<section><h2>Un an minimum</h2><p>${T.anSite} pour un site, ${T.anBoutique} pour une boutique.</p><p>Ensuite, vous arrêtez quand vous voulez. Le site reste à vous.</p></section></div>
+<div class="duo"><section class="feuille offre"><h2>Site internet</h2><p class="montant">${T.site}</p><p>par mois</p><p class="discret">${T.pages} pages maximum</p></section><section class="feuille offre"><h2>Boutique en ligne</h2><p class="montant">${T.boutique}</p><p>par mois</p><p class="discret">${T.produits} produits, paiement en ligne</p></section></div>
+<div class="feuille duo"><section><h2>Compris</h2><ul class="coches"><li>Création du site</li><li>Nom de domaine</li><li>Hébergement</li><li>Création de la fiche Google</li><li>${T.minutes} minutes de modifications par mois</li></ul></section>
+<section><h2>Un an minimum</h2><p>${T.anSite} pour un site, ${T.anBoutique} pour une boutique.</p><p>Après un an, le site et le nom de domaine sont à vous.</p><p>Ensuite, vous arrêtez par e-mail, à la fin du mois payé.</p></section></div>
 <p class="appel">${appeler}</p></div>`,
   });
 }

@@ -62,18 +62,23 @@ h1 + .feuille, .sous + .feuille, .ligne + .feuille, .ligne + .duo { margin-top: 
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 h1 + .duo { margin-top: 40px; } .duo > .feuille { margin-top: 0; }
 
-/* ---------- Accueil ---------- */
-.accueil main { padding-bottom: 0; }
-.accueil h1 { font-size: clamp(44px, 6.2vw, 84px); }
+/* ---------- Accueil : un grand panneau bleu, et six téléphones entiers posés à cheval dessus ---------- */
+.accueil main { padding-block: 0 clamp(40px, 5vw, 72px); }
+.accueil h1 { font-size: clamp(44px, 6.4vw, 90px); }
 .ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 36px; margin-top: 30px; }
 .prix { font-size: 24px; line-height: 1.25; text-align: left; }
 .prix b { color: var(--bleu); font: 700 68px/1 var(--titre-police); letter-spacing: -.04em; }
 .prix span { display: block; }
-.telephones { display: flex; justify-content: center; align-items: flex-start; gap: 26px; max-height: 424px; margin-top: 24px; padding: 28px 0 0; overflow: hidden; }
-.telephones li { flex: 0 1 212px; } .telephones li:nth-child(even) { margin-top: 40px; } .telephones li:first-child, .telephones li:last-child { margin-top: 90px; }
-.telephones a { display: block; border: 7px solid var(--blanc); border-radius: 30px; overflow: hidden; box-shadow: 0 20px 44px -14px rgb(27 55 176 / .4); transition: transform .2s; }
-.telephones a:hover { transform: translateY(-10px); }
-.telephones img { width: 100%; height: auto; }
+.vitrine { width: min(1480px, calc(100% - 32px)); margin-inline: auto; padding: clamp(36px, 4vw, 58px) 24px 300px; border-radius: 48px; background: var(--bleu); color: var(--blanc); }
+.vitrine .prix b { color: inherit; } .vitrine .btn { border-color: var(--blanc); background: var(--blanc); color: var(--bleu); } .vitrine .btn:hover { border-color: var(--ciel); background: var(--ciel); } .vitrine :focus-visible { outline-color: var(--blanc); }
+.telephones { position: relative; display: flex; justify-content: center; gap: clamp(12px, 1.7vw, 26px); width: min(1320px, calc(100% - 72px)); margin: -256px auto 0; }
+.telephones li { flex: 0 1 200px; } .telephones li:nth-child(2), .telephones li:nth-child(5) { margin-top: 26px; } .telephones li:first-child, .telephones li:last-child { margin-top: 64px; }
+.telephones a { display: block; color: var(--encre); font-size: 20px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; } .telephones a:hover { text-decoration: underline; }
+.ecran { position: relative; display: block; aspect-ratio: 390 / 844; margin-bottom: 14px; border: 7px solid var(--encre); border-radius: 34px; overflow: hidden; background: var(--encre); box-shadow: 0 26px 44px -18px rgb(11 18 32 / .5); container-type: size; }
+.ecran::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 36%; height: 4px; margin-left: -18%; border-radius: 9px; background: var(--blanc); box-shadow: 0 0 0 1px rgb(11 18 32 / .25); }
+.ecran img { width: 100%; height: auto; transition: transform .7s ease-out; }
+.telephones a:hover img, .telephones a:focus-visible img { transform: translateY(calc(-100% + 100cqh)); transition: transform 6s cubic-bezier(.35, 0, .5, 1) .1s; }
+.exemples { margin-top: 30px; padding-inline: 20px; text-align: center; }
 
 /* ---------- Prix ---------- */
 .offre { text-align: center; }
@@ -128,7 +133,7 @@ h1 + .duo { margin-top: 40px; } .duo > .feuille { margin-top: 0; }
 @media (max-width: 1100px) { .barre { flex-wrap: wrap; } .onglets { order: 3; margin-inline: auto; } }
 @media (max-width: 860px) {
   .duo, .points { grid-template-columns: minmax(0, 1fr); } .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .telephones { gap: 14px; margin-inline: calc(50% - 50vw); } .telephones li { flex: 0 0 172px; } .telephones li:first-child, .telephones li:last-child { display: none; } .telephones a { border-width: 5px; border-radius: 24px; }
+  .vitrine { padding-bottom: 250px; } .accueil .telephones { justify-content: flex-start; gap: 18px; width: auto; margin: -222px 0 0; padding: 10px 28px 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 28px; scrollbar-width: none; } .telephones li, .telephones li:nth-child(n) { flex: 0 0 min(56vw, 230px); margin-top: 0; scroll-snap-align: start; } .exemples { margin-top: 14px; }
 }
 @media (max-width: 640px) {
   .moi { flex-direction: column; align-items: flex-start; }

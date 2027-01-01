@@ -20,6 +20,11 @@ assert.match(await texte('main'), new RegExp(`${SITE} par mois ?Un an minimum`))
 assert.ok((await texte('main')).split(' ').length < 60, 'accueil trop bavard'); ok('accueil : moins de soixante mots');
 const avant = async (a, c) => { const [x, y] = [await pg.locator(a).first().boundingBox(), await pg.locator(c).first().boundingBox()]; return x.y < y.y; };
 assert.equal(await avant('.prix', '.telephones a'), true); ok('accueil : le prix vient avant les démos');
+// les téléphones : entiers (rien ne les coupe, ni en haut ni en bas), et c'est l'écran qui défile au survol, pas le cadre
+const ecrans = () => pg.$$eval('.ecran', (l) => l.map((e) => { const r = e.getBoundingClientRect(), i = e.firstElementChild.getBoundingClientRect(); let coupe = false; for (let n = e.parentElement; n !== document.body; n = n.parentElement) { const c = n.getBoundingClientRect(); if (getComputedStyle(n).overflowY !== 'visible' && (c.top > r.top || c.bottom < r.bottom)) coupe = true; } return { haut: Math.round(r.top + scrollY), ratio: r.height / r.width, image: i.top - r.top, coupe }; }));
+const repos = await ecrans(); assert.equal(repos.length, 6); for (const e of repos) { assert.equal(e.coupe, false); assert.ok(e.ratio > 1.95, 'téléphone écrasé'); }
+await pg.hover('.telephones li:nth-child(3) a'); await pg.waitForTimeout(1500); const survol = await ecrans(); assert.equal(survol[2].haut, repos[2].haut); assert.ok(survol[2].image < repos[2].image - 20, 'l’écran ne défile pas'); await pg.mouse.move(2, 2); ok('accueil : six téléphones entiers, l’écran défile au survol sans bouger le cadre');
+await pg.setViewportSize({ width: 390, height: 844 }); assert.ok((await pg.locator('.telephones li').first().boundingBox()).x >= 16); await pg.setViewportSize({ width: 1440, height: 900 }); ok('accueil : sur téléphone, le premier écran ne colle pas au bord');
 for (const [nom, chemin] of [['Prix', '/prix/'], ['Démos', '/demos/'], ['Contact', '/contact/'], ['Légal', '/mentions-legales.html'], ['Accueil', '/']]) {
   await pg.click(`.onglets a:text-is("${nom}")`); await pg.waitForURL(base + chemin);
   assert.equal(await pg.textContent('.onglets [aria-current="page"]'), nom); assert.equal(await pg.locator('h1').count(), 1);
@@ -28,11 +33,18 @@ await pg.goto(base + '/cgv.html'); assert.equal(await pg.textContent('.onglets [
 
 // ---------------- le prix : le même partout, aucune trace des anciennes formules
 await pg.goto(base + '/prix/'); const prix = await texte('main');
-for (const t of [SITE, BOUTIQUE, plat(T.anSite), plat(T.anBoutique), 'Hébergement', 'Nom de domaine', 'Le site reste à vous']) assert.ok(prix.includes(t), t);
+for (const t of [SITE, BOUTIQUE, plat(T.anSite), plat(T.anBoutique), 'Hébergement', 'Nom de domaine', 'Création de la fiche Google', `${ABO.minutes} minutes de modifications par mois`, `${ABO.produits} produits`, 'le site et le nom de domaine sont à vous']) assert.ok(prix.includes(t), t);
 assert.equal(ABO.site * ABO.mois, +plat(T.anSite).replace(/\D/g, '')); ok('prix : les deux abonnements, leur total sur un an et ce qui est compris');
 await pg.goto(base + '/cgv.html'); const cgv = await texte('main');
-for (const t of [`${SITE} par mois`, `${BOUTIQUE} par mois`, plat(T.anSite), plat(T.anBoutique), `${ABO.minutes} minutes`, 'douze mois', '14 jours']) assert.ok(cgv.includes(t), 'CGV : ' + t); ok('conditions de vente : mêmes prix, même durée que la page Prix');
+for (const t of [`${SITE} par mois`, `${BOUTIQUE} par mois`, plat(T.anSite), plat(T.anBoutique), `${ABO.minutes} minutes`, `${ABO.produits} produits`, `${plat(T.heure)} de l'heure`, 'virement permanent', 'douze mois', '14 jours']) assert.ok(cgv.includes(t), 'CGV : ' + t); ok('conditions de vente : mêmes prix, même durée que la page Prix');
 for (const p of PAGES.filter((x) => !/^\/(demos\/.|introuvable)/.test(x))) { const html = plat(readFileSync(join(ROOT, p.endsWith('/') ? p + 'index.html' : p), 'utf8')); assert.doesNotMatch(html, /\b(590|790|990|1 490) €|Sérénité|Pack Lancement|Express\b|\{\{/, p); } ok('aucun ancien prix ni ancienne formule');
+// le prix mensuel n'est jamais montré seul : la durée minimale l'accompagne dans la page, et dans chaque titre ou description qui le cite
+for (const p of PAGES.filter((x) => !/^\/(demos\/.|introuvable)/.test(x))) {
+  const html = plat(readFileSync(join(ROOT, p.endsWith('/') ? p + 'index.html' : p), 'utf8')), main = html.slice(html.indexOf('<main'));
+  if (/\d €( <[^>]+>| |<[^>]+>)*par mois/.test(main)) assert.match(main, /un an minimum|douze mois/i, p + ' : prix sans la durée');
+  for (const [, c] of html.matchAll(/(?:<title>|content=")([^"<]*)/g)) if (/€/.test(c)) assert.match(c, /un an minimum/i, p + ' : ' + c);
+}
+ok('le prix mensuel est toujours accompagné de « un an minimum »');
 
 // ---------------- les démos
 await pg.goto(base + '/demos/'); const demos = await pg.$$eval('.demos a', (l) => l.map((a) => [a.getAttribute('href'), a.textContent.trim()])); assert.equal(demos.length, 6);
@@ -65,7 +77,7 @@ for (const width of [320, 360, 375, 390, 768, 1024, 1440]) {
 }
 ok('aucun débordement de 320 à 1440 px');
 // sans JavaScript : tout reste lisible
-ctx = await b.newContext({ javaScriptEnabled: false }); pg = await ctx.newPage(); await pg.goto(base + '/'); assert.equal(await pg.locator('.telephones a').count(), 5); await pg.goto(base + '/contact/'); assert.equal(await pg.locator('.numero a').isVisible(), true); ok('sans JavaScript : textes, numéro et liens restent accessibles'); await ctx.close();
+ctx = await b.newContext({ javaScriptEnabled: false }); pg = await ctx.newPage(); await pg.goto(base + '/'); assert.equal(await pg.locator('.telephones a').count(), 6); await pg.goto(base + '/contact/'); assert.equal(await pg.locator('.numero a').isVisible(), true); ok('sans JavaScript : textes, numéro et liens restent accessibles'); await ctx.close();
 
 // ---------------- 404 avec suggestion
 ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); pg = await ctx.newPage();

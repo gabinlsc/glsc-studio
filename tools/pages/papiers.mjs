@@ -12,11 +12,11 @@ const PAPIERS = [
     ogDesc: 'Abonnement, prix, paiement, durée, hébergement, garanties et litiges, pour les clients professionnels.',
     // Résumés en marge, repérés par l'identifiant de l'article. Si l'article change, relire sa note.
     clair: {
-      prestations: `Tout est compris, avec ${T.minutes} minutes de petites modifications par mois. Le reste est sur devis.`,
+      prestations: `Tout est compris, avec ${T.minutes} minutes de petites modifications par mois. Au-delà, ${T.heure} de l’heure, sur devis accepté.`,
       commande: 'Le devis est gratuit. Vous signez, vous payez le premier mois, et je commence.',
       livraison: 'Le délai est écrit sur le devis. Il part quand j’ai vos textes, vos photos et votre accord.',
       propriete: 'Après la première année, le site et le nom de domaine sont à vous.',
-      hebergement: 'Un an minimum. Ensuite, un e-mail suffit pour arrêter.',
+      hebergement: 'Un an minimum. Ensuite, vous arrêtez par e-mail, à la fin du mois payé.',
     } },
   { fichier: 'cgu', onglet: 'Conditions d’utilisation', titre: 'Conditions générales d’utilisation', search: ['cgu', 'conditions', 'utilisation'], maj: '23 octobre 2026',
     desc: 'Conditions générales d’utilisation du site StudioGLSC : accès au site, propriété intellectuelle, engagements et limitation de responsabilité.', ogDesc: 'Accès au site, propriété intellectuelle, engagements des parties et limitation de responsabilité.' },

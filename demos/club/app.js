@@ -6,31 +6,31 @@
   function nextDay(dow, minDays) { var d = new Date(today); d.setDate(d.getDate() + (minDays || 0)); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); return d; }
   var wk = function (n) { return n * 7; };
   var EV = [
-    { off: [4, 0], t: 'Marée Haute', sub: 'Rock indé · trois groupes bretons', type: 'concert', cap: 600, sold: 410, tiers: [['Prévente', 14], ['Sur place', 18]], doors: '20 h' },
-    { off: [5, 0], t: 'Nuit Électrique', sub: 'Live électronique · Mara K. + Lowtide', type: 'concert', cap: 600, sold: 530, tiers: [['Prévente', 16], ['Sur place', 20]], doors: '21 h' },
-    { off: [6, 0], t: 'Quai Club', sub: 'House et disco · résidents + invité', type: 'club', cap: 600, sold: 240, tiers: [['Avant 1 h', 8], ['Après 1 h', 12]], doors: '23 h' },
-    { off: [5, 7], t: 'Soirée années 90', sub: 'Dress code encouragé, bar à cocktails dédié', type: 'special', cap: 600, sold: 600, tiers: [['Prévente', 10], ['Sur place', 14]], doors: '22 h' },
-    { off: [6, 7], t: 'Quai Club', sub: 'Techno mélodique · Hélène V. (invitée)', type: 'club', cap: 600, sold: 120, tiers: [['Avant 1 h', 8], ['Après 1 h', 12]], doors: '23 h' },
-    { off: [4, 14], t: 'Les Veilleurs', sub: 'Chanson et cuivres · quintet lorientais', type: 'concert', cap: 400, sold: 90, tiers: [['Prévente', 12], ['Sur place', 15]], doors: '20 h' },
-    { off: [6, 14], t: 'Nuit des Saisons', sub: 'Soirée spéciale · trois salles, un seul billet', type: 'special', cap: 600, sold: 310, tiers: [['Prévente', 15], ['Sur place', 20]], doors: '22 h' }
+    { off: [4, 0], t: 'Marée Haute', sub: 'Rock, trois groupes bretons', type: 'concert', cap: 600, sold: 410, tiers: [['Prévente', 14], ['Sur place', 18]], doors: '20 h' },
+    { off: [5, 0], t: 'Nuit Électrique', sub: 'Électro, Mara K. et Lowtide', type: 'concert', cap: 600, sold: 530, tiers: [['Prévente', 16], ['Sur place', 20]], doors: '21 h' },
+    { off: [6, 0], t: 'Quai Club', sub: 'House et disco', type: 'club', cap: 600, sold: 240, tiers: [['Avant 1 h', 8], ['Après 1 h', 12]], doors: '23 h' },
+    { off: [5, 7], t: 'Soirée années 90', sub: 'Venez déguisés', type: 'special', cap: 600, sold: 600, tiers: [['Prévente', 10], ['Sur place', 14]], doors: '22 h' },
+    { off: [6, 7], t: 'Quai Club', sub: 'Techno, avec Hélène V.', type: 'club', cap: 600, sold: 120, tiers: [['Avant 1 h', 8], ['Après 1 h', 12]], doors: '23 h' },
+    { off: [4, 14], t: 'Les Veilleurs', sub: 'Chanson et cuivres', type: 'concert', cap: 400, sold: 90, tiers: [['Prévente', 12], ['Sur place', 15]], doors: '20 h' },
+    { off: [6, 14], t: 'Nuit des Saisons', sub: 'Trois salles, un seul billet', type: 'special', cap: 600, sold: 310, tiers: [['Prévente', 15], ['Sur place', 20]], doors: '22 h' }
   ].map(function (e, i) { e.date = nextDay(e.off[0], e.off[1]); e.id = i; return e; }).sort(function (a, b) { return a.date - b.date; });
   var MON = new Intl.DateTimeFormat('fr-FR', { month: 'short' }), LONG = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }), WD = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var LABEL = { concert: 'Concert', club: 'Club', special: 'Soirée spéciale' };
 
   /* Prochain rendez-vous + bandeau */
-  var n = EV[0]; $('#next').innerHTML = '<small>Prochaine date</small><b></b><span></span>'; $('#next b').textContent = n.t; $('#next span').textContent = cap(LONG.format(n.date)) + ' · ouverture ' + n.doors;
-  var tick = $('#ticker'), items = EV.map(function (e) { return e.t + ' · ' + WD.format(e.date).replace('.', '') + ' ' + e.date.getDate() + ' ' + MON.format(e.date).replace('.', ''); });
+  var n = EV[0]; $('#next').innerHTML = '<small>Prochaine date</small><b></b><span></span>'; $('#next b').textContent = n.t; $('#next span').textContent = cap(LONG.format(n.date)) + ', ' + n.doors;
+  var tick = $('#ticker'), items = EV.map(function (e) { return e.t + ', ' + WD.format(e.date).replace('.', '') + ' ' + e.date.getDate() + ' ' + MON.format(e.date).replace('.', ''); });
   items.concat(items).concat(items).concat(items).forEach(function (t) { var s = document.createElement('span'); s.textContent = t; tick.append(s); });
 
   /* Agenda */
   var list = $('#events');
   EV.forEach(function (e, i) {
     var left = e.cap - e.sold, ratio = e.sold / e.cap, soldOut = left <= 0, low = !soldOut && left <= 80;
-    var li = document.createElement('li'); li.className = 'ev rv'; li.dataset.type = e.type; li.dataset.d = String(Math.min(i, 4) * 60);
+    var li = document.createElement('li'); li.className = 'ev'; li.dataset.type = e.type;
     li.innerHTML = '<div class="ev-date">' + '<span></span><b></b><span></span></div><div class="ev-main"><h3></h3><p></p></div><div class="ev-side"><span class="price tnum"></span><span class="left"></span><span class="meter"><i></i></span><button class="btn" type="button"></button></div>';
     var sp = $$('.ev-date span', li); sp[0].textContent = WD.format(e.date).replace('.', ''); $('.ev-date b', li).textContent = e.date.getDate(); sp[1].textContent = MON.format(e.date).replace('.', '');
-    $('h3', li).textContent = e.t; $('.ev-main p', li).innerHTML = '<span class="tag ' + e.type + '">' + LABEL[e.type] + '</span>'; $('.ev-main p', li).append(document.createTextNode(e.sub + ' · ouverture ' + e.doors));
+    $('h3', li).textContent = e.t; $('.ev-main p', li).innerHTML = '<span class="tag ' + e.type + '">' + LABEL[e.type] + '</span>'; $('.ev-main p', li).append(document.createTextNode(e.sub + ', ' + e.doors));
     $('.price', li).textContent = 'dès ' + eur(e.tiers[0][1]);
     var l = $('.left', li); l.textContent = soldOut ? 'Complet' : low ? 'Plus que ' + left + ' places' : left + ' places restantes'; if (low || soldOut) { l.classList.add('low'); $('.meter', li).classList.add('low'); }
     $('.meter i', li).style.setProperty('--p', String(ratio)); li.classList.add('has-meter');
@@ -51,7 +51,7 @@
   function total() { $('#tk-tot').textContent = eur(cur.tiers[tier][1] * qty); }
   function openTk(e, from) {
     cur = e; tier = 0; qty = 1; opener = from; $('#tk-body').hidden = false; $('#tk-done').hidden = true; $('#tk-mail').value = ''; $('#tk-e').textContent = '';
-    $('#tk-date').textContent = cap(LONG.format(e.date)) + ' · ouverture ' + e.doors; $('#tk-t').textContent = e.t; $('#q-o').textContent = 1;
+    $('#tk-date').textContent = cap(LONG.format(e.date)) + ', ' + e.doors; $('#tk-t').textContent = e.t; $('#q-o').textContent = 1;
     var box = $('#tk-types'); box.textContent = '';
     e.tiers.forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(i === 0)); b.innerHTML = '<span></span><b class="tnum"></b>'; $('span', b).textContent = t[0]; $('b', b).textContent = eur(t[1]); b.addEventListener('click', function () { tier = i; $$('[role=radio]', box).forEach(function (x, k) { x.setAttribute('aria-checked', String(k === i)); }); total(); }); box.append(b); });
     total(); if (tk.showModal) tk.showModal(); else tk.setAttribute('open', '');

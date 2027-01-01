@@ -9,7 +9,7 @@ export const ARTICLES = [
     sections: [
       { h: 'Ce qui fait varier le prix', ul: ['Le nombre de pages', 'Qui écrit les textes et prend les photos', 'Un modèle tout fait, ou un site dessiné pour vous', 'Une boutique, une réservation, un espace client', 'L’hébergement et le nom de domaine, parfois vendus à part'] },
       { h: 'Payer en une fois ou par mois', p: ['En une fois, vous payez la création, puis l’hébergement et les modifications à côté.', 'Par mois, tout est regroupé. Regardez combien de temps vous êtes engagé, et si vous gardez le site quand vous arrêtez.'] },
-      { h: 'Mes prix', p: ['Un site de {{pages}} pages maximum coûte {{site}} par mois. Une boutique en ligne coûte {{boutique}} par mois.', 'La création, le nom de domaine, l’hébergement et les petites modifications sont compris.', 'C’est un an minimum, donc {{anSite}} pour un site. Ensuite, vous arrêtez quand vous voulez et vous gardez le site.'] },
+      { h: 'Mes prix', p: ['Un site de {{pages}} pages maximum coûte {{site}} par mois. Une boutique en ligne coûte {{boutique}} par mois.', 'La création, le nom de domaine, l’hébergement, la création de la fiche Google et {{minutes}} minutes de modifications par mois sont compris.', 'C’est un an minimum, donc {{anSite}} pour un site. Après un an, le site et le nom de domaine sont à vous. Ensuite, vous arrêtez par e-mail, à la fin du mois payé.'] },
       { h: 'Cinq questions à poser avant de signer', ul: ['Le site est-il à moi ? À partir de quand ?', 'Le nom de domaine est-il à moi ?', 'Combien de temps suis-je engagé ?', 'Combien coûte une modification ?', 'Que se passe-t-il si j’arrête ?'] },
     ],
     related: ['artisans-btp', 'informations-que-vos-clients-cherchent'],

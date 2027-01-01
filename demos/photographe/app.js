@@ -2,14 +2,14 @@
   'use strict';
   var D = window.Demo, $ = D.$, $$ = D.$$;
   var PH = [
-    { id: 'aube-ouessant', t: 'Aube sur la rade', p: 'Rade de Lorient, 6 h 42', f: ['mer', 'lumiere'], w: 1400, h: 933 },
-    { id: 'brume-monts', t: 'Brume dans les monts', p: 'Monts d’Arrée, 7 h 15', f: ['terre'], w: 933, h: 1166 },
-    { id: 'maree-basse', t: 'Marée basse', p: 'Baie d’Étel, 12 h 10', f: ['mer'], w: 1400, h: 933 },
-    { id: 'dunes-pen-bron', t: 'Dunes de Pen-Bron', p: 'Presqu’île de Pen-Bron, 18 h 05', f: ['terre', 'lumiere'], w: 1400, h: 933 },
-    { id: 'golfe-crepuscule', t: 'Crépuscule sur le golfe', p: 'Golfe du Morbihan, 21 h 02', f: ['mer', 'lumiere'], w: 933, h: 1166 },
-    { id: 'lande-hiver', t: 'Lande en hiver', p: 'Cap Sizun, 8 h 30', f: ['terre'], w: 1400, h: 933 },
-    { id: 'falaise-matin', t: 'Falaise, matin clair', p: 'Pointe du Raz, 7 h 55', f: ['mer', 'terre'], w: 1400, h: 933 },
-    { id: 'ile-brehat', t: 'Île de Bréhat', p: 'Côtes-d’Armor, 19 h 20', f: ['mer'], w: 1400, h: 933 }
+    { id: 'aube', t: 'Aube au large', p: 'janvier, 8 h 40', f: ['mer', 'lumiere'], w: 1600, h: 1066 },
+    { id: 'ecume', t: 'Écume', p: 'juin, 13 h 10', f: ['mer'], w: 1000, h: 1500 },
+    { id: 'lande', t: 'Éclaircie', p: 'octobre, 9 h 05', f: ['terre', 'lumiere'], w: 1600, h: 960 },
+    { id: 'crique', t: 'La crique', p: 'août, 11 h 20', f: ['mer', 'terre'], w: 1400, h: 933 },
+    { id: 'maree-basse', t: 'Marée basse', p: 'septembre, 20 h 10', f: ['mer', 'lumiere'], w: 1600, h: 1036 },
+    { id: 'moisson', t: 'Après la moisson', p: 'août, 21 h 05', f: ['terre', 'lumiere'], w: 1600, h: 900 },
+    { id: 'brume', t: 'Brume', p: 'novembre, 8 h 15', f: ['terre'], w: 1000, h: 1400 },
+    { id: 'calme', t: 'Mer calme', p: 'mai, 7 h 30', f: ['mer'], w: 1600, h: 1066 }
   ];
   var src = function (p) { return 'img/' + p.id + '.webp'; };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -18,13 +18,13 @@
   var slides = $('#slides'), idx = 0, timer, DUR = 7000, paused = false, started = 0;
   PH.forEach(function (p, i) {
     var d = document.createElement('div'); d.className = 'slide' + (i === 0 ? ' on' : ''); d.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
-    var im = document.createElement('img'); im.src = src(p); im.alt = p.t + ' — ' + p.p + '. Illustration.'; im.width = p.w; im.height = p.h; if (i > 0) im.loading = 'lazy'; d.append(im); slides.append(d);
+    var im = document.createElement('img'); im.src = src(p); im.alt = p.t + ', ' + p.p; im.width = p.w; im.height = p.h; if (i > 0) im.loading = 'lazy'; d.append(im); slides.append(d);
   });
   var bar = $('#bar'), anim;
   function go(n) {
     idx = (n + PH.length) % PH.length;
     $$('.slide', slides).forEach(function (s, i) { s.classList.toggle('on', i === idx); s.setAttribute('aria-hidden', String(i !== idx)); var im = $('img', s); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
-    $('#cur').textContent = two(idx + 1); $('#caption').textContent = PH[idx].t + ' · ' + PH[idx].p;
+    $('#cur').textContent = two(idx + 1); $('#caption').textContent = PH[idx].t + ', ' + PH[idx].p;
     if (anim) anim.cancel();
     if (!D.calm) { anim = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: DUR, fill: 'forwards' }); anim.onfinish = function () { if (!paused) go(idx + 1); }; if (paused) anim.pause(); }
     else bar.style.transform = 'scaleX(' + ((idx + 1) / PH.length) + ')';
@@ -41,8 +41,8 @@
   /* ---------- Galerie + filtre ---------- */
   var grid = $('#grid');
   PH.forEach(function (p, i) {
-    var li = document.createElement('li'); li.className = 'tile rv'; li.dataset.f = p.f.join(' '); li.dataset.d = String((i % 3) * 90);
-    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Agrandir : ' + p.t);
+    var li = document.createElement('li'); li.className = 'tile'; li.dataset.f = p.f.join(' ');
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Agrandir : ' + p.t + ', ' + p.p);
     var im = document.createElement('img'); im.src = src(p); im.alt = ''; im.width = p.w; im.height = p.h; im.loading = 'lazy';
     var c = document.createElement('span'); c.className = 'cap'; var bt = document.createElement('b'); bt.textContent = p.t; c.append(bt, document.createTextNode(p.p));
     b.append(im, c); li.append(b); grid.append(li);
@@ -57,7 +57,7 @@
 
   /* ---------- Visionneuse (élément <dialog> : focus piégé et Échap natifs) ---------- */
   var lb = $('#lb'), cur = 0, opener;
-  function showLb(n) { cur = (n + PH.length) % PH.length; var p = PH[cur]; var im = $('#lb-img'); im.src = src(p); im.alt = p.t + '. Illustration.'; $('#lb-cap').textContent = p.t + ' · ' + p.p + ' — ' + two(cur + 1) + ' / ' + two(PH.length); }
+  function showLb(n) { cur = (n + PH.length) % PH.length; var p = PH[cur]; var im = $('#lb-img'); im.src = src(p); im.alt = p.t; $('#lb-cap').textContent = p.t + ', ' + p.p + ' (' + (cur + 1) + ' sur ' + PH.length + ')'; }
   function openLb(n, from) { opener = from; showLb(n); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); $('#lb-x').focus(); }
   $('#lb-x').addEventListener('click', function () { lb.close(); });
   $('#lb-p').addEventListener('click', function () { showLb(cur - 1); }); $('#lb-nx').addEventListener('click', function () { showLb(cur + 1); });
@@ -67,17 +67,6 @@
   var x0 = null; lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) showLb(cur + (dx < 0 ? 1 : -1)); x0 = null; });
 
-  /* ---------- Aperçu qui suit le curseur dans la liste des séries ---------- */
-  var peek = $('#peek'), list = $('#s-list');
-  if (matchMedia('(hover: hover)').matches && !D.calm) {
-    peek.hidden = false;
-    $$('a', list).forEach(function (a) {
-      a.addEventListener('mouseenter', function () { peek.src = 'img/' + a.dataset.img + '.webp'; peek.classList.add('on'); });
-      a.addEventListener('mouseleave', function () { peek.classList.remove('on'); });
-    });
-    list.addEventListener('mousemove', function (e) { peek.style.setProperty('--x', (e.clientX + 24) + 'px'); peek.style.setProperty('--y', (e.clientY - 100) + 'px'); });
-  }
-
   /* ---------- Simulateur de tirages ---------- */
   var FORMATS = [['30 × 40 cm', 90], ['40 × 60 cm', 150], ['60 × 90 cm', 290]], FINS = [['Papier seul', 0], ['Cadre bois', 70], ['Dibond', 55]], f = 1, fin = 0;
   var sel = $('#t-img'), eur = function (n) { return n.toLocaleString('fr-FR') + ' €'; };
@@ -86,7 +75,7 @@
   opts($('#t-fmt'), FORMATS, function () { return f; }, function (i) { f = i; });
   opts($('#t-fin'), FINS, function () { return fin; }, function (i) { fin = i; });
   function sum() {
-    var p = PH[sel.value]; $('#t-pic').src = src(p); $('#t-pic').alt = p.t + '. Illustration.';
+    var p = PH[sel.value]; $('#t-pic').src = src(p); $('#t-pic').alt = p.t;
     $('#t-frame').className = 't-frame' + (fin === 1 ? ' cadre' : fin === 2 ? ' dibond' : '');
     $('#t-l1').textContent = p.t + ' · ' + FORMATS[f][0]; $('#t-p1').textContent = eur(FORMATS[f][1]);
     $('#t-l2').textContent = FINS[fin][0]; $('#t-p2').textContent = FINS[fin][1] ? eur(FINS[fin][1] * (f + 1) / 2 | 0 || FINS[fin][1]) : 'Inclus';

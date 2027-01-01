@@ -6,55 +6,36 @@
   <title>Maison Kerloc’h · Démo restaurant · StudioGLSC</title>
   <meta name="description" content="Démonstration StudioGLSC : site d’un restaurant de port, avec carte filtrable, statut d’ouverture en direct et réservation en trois étapes. Exemple fictif.">
   <meta name="robots" content="noindex,follow">
-  <meta name="theme-color" content="#f3eee4">
+  <meta name="theme-color" content="#14286b">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../shared/demo.css?v=36404eb9">
-  <link rel="stylesheet" href="style.css?v=204c9c89">
+  <link rel="stylesheet" href="style.css?v=4ec33dae">
   <script src="../shared/demo.js?v=b8055c71"></script>
-  <script src="app.js?v=f7085a38" defer></script>
+  <script src="app.js?v=e2cc2c2b" defer></script>
 </head>
 <body>
   <a class="skip" href="#carte">Aller à la carte</a>
   <div class="dm-bar"><div class="wrap"><span><b>Démo fictive</b> · site d’exemple réalisé par StudioGLSC</span><span><a href="/demos/">← Toutes les démos</a> &nbsp; <a href="/contact/">Je veux un site comme celui-ci</a></span></div></div>
-
-  <header class="dm-header">
-    <div class="wrap bar">
-      <a class="brand" href="#top" aria-label="Maison Kerloc’h, retour en haut"><span>Maison</span> Kerloc’h</a>
-      <nav aria-label="Navigation principale"><a href="#carte">La carte</a><a href="#maison">La maison</a><a href="#infos">Infos</a></nav>
-      <p class="open-pill" id="open-pill" role="status"><i aria-hidden="true"></i><span>Horaires…</span></p>
-      <a class="btn" href="#reserver">Réserver</a>
-    </div>
-  </header>
-
   <main id="top">
     <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow rv">Cuisine de port · Lorient</p>
-          <h1 data-split>Le port, la saison, la braise.</h1>
-          <p class="lede rv" data-d="350">Une salle de trente couverts face aux bateaux. Le poisson arrive à la criée le matin, les légumes d’un maraîcher à dix kilomètres, et tout passe par le feu de bois.</p>
-          <div class="hero-cta rv" data-d="450"><a class="btn btn-big" href="#reserver">Réserver une table</a><a class="link" href="#carte">Voir la carte&nbsp;→</a></div>
-        </div>
-        <figure class="hero-img rv-clip"><img data-parallax="38" src="img/hero.webp" width="1200" height="1500" alt="Illustration : soleil bas sur la rade, au-dessus de l’eau calme et de la côte sombre" fetchpriority="high"></figure>
+      <div class="etiquette">
+        <p class="open-pill" id="open-pill" role="status"><i aria-hidden="true"></i><span>Horaires…</span></p>
+        <p class="brand">Maison Kerloc’h</p>
+        <h1>Le poisson de ce matin.</h1>
+        <p class="lede">Restaurant sur le port de Lorient. Trente couverts, face aux bateaux.</p>
+        <p class="cta"><a class="btn rouge" href="#reserver">Réserver une table</a><a class="btn clair" href="#carte">Voir la carte</a></p>
       </div>
-      <dl class="wrap facts rv" data-d="200">
-        <div><dt>Adresse</dt><dd>12 quai des Indes, Lorient</dd></div>
-        <div><dt>Déjeuner</dt><dd>Mar. – dim., 12 h – 14 h</dd></div>
-        <div><dt>Dîner</dt><dd>Mar. – sam., 19 h – 22 h</dd></div>
-        <div><dt>Fermé</dt><dd>Lundi, et dimanche soir</dd></div>
-      </dl>
+      <div class="assiette"><img src="img/hero.webp" width="1100" height="1100" alt="Assiette de crevettes grillées, salade et citron" fetchpriority="high"></div>
     </section>
 
-    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Lieu jaune de ligne</span><span>Langoustines de Lorient</span><span>Sarrasin du Blavet</span><span>Beurre demi-sel</span><span>Pommes de Pleine-Fougères</span><span>Algues de l’île de Groix</span><span>Chèvre de Guidel</span><span>Cidre fermier</span><span>Lieu jaune de ligne</span><span>Langoustines de Lorient</span><span>Sarrasin du Blavet</span><span>Beurre demi-sel</span><span>Pommes de Pleine-Fougères</span><span>Algues de l’île de Groix</span><span>Chèvre de Guidel</span><span>Cidre fermier</span></div></div>
+    <nav class="quai" aria-label="Navigation principale"><a href="#carte">La carte</a><a href="#maison">La maison</a><a href="#reserver">Réserver</a><a href="#infos">Infos</a></nav>
 
     <section class="carte" id="carte" aria-labelledby="carte-t">
       <div class="wrap">
-        <div class="carte-head">
-          <h2 id="carte-t" data-split>La carte de la semaine</h2>
-          <p class="rv">Elle change avec la marée. Les plats sont servis à partager ou seuls.</p>
-        </div>
-        <div class="carte-tools rv">
+        <h2 id="carte-t">La carte de la semaine</h2>
+        <div class="carte-tools">
           <div class="tabs" role="tablist" aria-label="Catégories">
             <button role="tab" aria-selected="true" data-cat="entrees">Entrées</button>
             <button role="tab" aria-selected="false" data-cat="plats">Plats</button>
@@ -84,12 +65,12 @@
             <li data-cat="vins" data-tags="veg gf"><div><h3>Chinon rouge</h3><p>Cuvée de la Haye, Touraine · verre / bouteille</p></div><span class="tnum">7 / 38</span></li>
             <li data-cat="vins" data-tags="veg gf"><div><h3>Cidre brut fermier</h3><p>Pays de Rance · bolée / bouteille</p></div><span class="tnum">4 / 14</span></li>
           </ul>
-          <aside class="today rv" aria-labelledby="today-t">
-            <p class="eyebrow">Ce midi</p>
-            <h3 id="today-t">Plat du jour</h3>
-            <p class="today-dish">Sardines grillées, tomates anciennes, vinaigrette à l’échalote</p>
+          <aside class="today" aria-labelledby="today-t">
+            <img src="img/plat.webp" width="800" height="900" alt="Poisson poêlé, petits légumes et sauce" loading="lazy">
+            <div><h3 id="today-t">Plat du jour</h3>
+            <p class="today-dish">Poisson du matin, petits légumes, jus corsé</p>
             <p class="today-price tnum">16 €</p>
-            <p class="today-note">Entrée + plat 22 € · plat + dessert 22 € · formule complète 27 €</p>
+            <p>Avec une entrée ou un dessert : 22 €</p></div>
           </aside>
         </div>
         <p class="empty" id="empty" hidden>Aucun plat ne correspond à ces filtres dans cette catégorie.</p>
@@ -97,33 +78,22 @@
     </section>
 
     <section class="maison" id="maison" aria-labelledby="maison-t">
-      <div class="wrap maison-grid">
-        <div>
-          <p class="eyebrow rv">La maison</p>
-          <h2 id="maison-t" data-split>Peu de produits, bien choisis.</h2>
-        </div>
-        <div class="maison-text rv" data-d="150">
-          <p>Maison Kerloc’h est tenue par deux associés. L’un cuisine, l’autre fait le service et choisit les vins. Il n’y a pas de congélateur : on cuisine ce qui est arrivé le matin, et quand il n’y en a plus, la carte s’arrête.</p>
-          <p>Les fournisseurs sont tous nommés sur l’ardoise. Vous savez d’où vient votre assiette, et nous savons à qui la renvoyer si elle n’est pas parfaite.</p>
-        </div>
+      <img src="img/terrasse.webp" width="1300" height="780" alt="Terrasse du restaurant au bord de l’eau, tables dressées au coucher du soleil" loading="lazy">
+      <div class="maison-text">
+        <h2 id="maison-t">Pas de congélateur ici</h2>
+        <p>On cuisine ce qui est arrivé le matin. Quand il n’y en a plus, la carte s’arrête.</p>
+        <p>Les légumes viennent de dix kilomètres au plus, et chaque producteur est écrit sur l’ardoise.</p>
       </div>
-      <ul class="wrap numbers">
-        <li class="rv"><b class="tnum" data-count="30">30</b><span>couverts, pas un de plus</span></li>
-        <li class="rv" data-d="100"><b class="tnum" data-count="11">11</b><span>producteurs et pêcheurs</span></li>
-        <li class="rv" data-d="200"><b class="tnum" data-count="10">10</b><span>kilomètres au plus pour les légumes</span></li>
-        <li class="rv" data-d="300"><b class="tnum" data-count="0">0</b><span>produit surgelé</span></li>
-      </ul>
     </section>
 
     <section class="reserve" id="reserver" aria-labelledby="res-t">
       <div class="wrap reserve-grid">
         <div class="reserve-copy">
-          <p class="eyebrow rv">Réservation</p>
-          <h2 id="res-t" data-split>Une table, en trois gestes.</h2>
-          <p class="rv" data-d="150">Choisissez le jour, l’heure, puis laissez un nom et un numéro. Pour plus de huit personnes, appelez-nous.</p>
-          <p class="rv demo-note" data-d="250">Démonstration : aucune réservation n’est réellement envoyée.</p>
+          <h2 id="res-t">Réservez votre table</h2>
+          <p>Plus de huit personnes ? Appelez-nous au 02 00 00 00 00.</p>
+          <p class="demo-note">Démonstration : aucune réservation n’est réellement envoyée.</p>
         </div>
-        <div class="reserve-card rv" data-d="150">
+        <div class="reserve-card">
           <ol class="stepper" aria-label="Progression"><li class="on" data-s="1">Quand</li><li data-s="2">Heure</li><li data-s="3">Contact</li></ol>
           <form id="res-form" novalidate>
             <fieldset class="step" data-step="1">
@@ -166,10 +136,10 @@
 
   <footer class="foot" id="infos">
     <div class="wrap foot-grid">
-      <div><p class="brand brand-foot"><span>Maison</span> Kerloc’h</p><p>12 quai des Indes<br>56100 Lorient</p></div>
-      <div><p class="foot-t">Horaires</p><ul class="hours" id="hours"><li data-d="2"><span>Mardi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="3"><span>Mercredi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="4"><span>Jeudi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="5"><span>Vendredi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="6"><span>Samedi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="0"><span>Dimanche</span><span>12 h – 14 h</span></li><li data-d="1"><span>Lundi</span><span>Fermé</span></li></ul></div>
-      <div><p class="foot-t">Contact</p><p>02 00 00 00 00<br>bonjour@maison-kerloch.example</p><p class="foot-small">Établissement fictif créé pour la démonstration. Numéro et adresse e-mail non attribués.</p></div>
+      <div><p class="brand">Maison Kerloc’h</p><p>12 quai des Indes<br>56100 Lorient</p><p>02 00 00 00 00<br>bonjour@maison-kerloch.example</p></div>
+      <div><h2>Horaires</h2><ul class="hours" id="hours"><li data-d="2"><span>Mardi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="3"><span>Mercredi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="4"><span>Jeudi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="5"><span>Vendredi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="6"><span>Samedi</span><span>12 h – 14 h · 19 h – 22 h</span></li><li data-d="0"><span>Dimanche</span><span>12 h – 14 h</span></li><li data-d="1"><span>Lundi</span><span>Fermé</span></li></ul></div>
     </div>
+    <p class="wrap foot-small">Établissement fictif créé pour la démonstration. Photos : Unsplash.</p>
   </footer>
 </body>
 </html>
