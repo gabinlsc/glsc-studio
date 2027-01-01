@@ -6,7 +6,6 @@ import * as D from '../dessins.mjs';
 import { ROOT, page } from '../gabarit.mjs';
 import { T } from '../content/offres.mjs';
 
-const FILMS = [['complet-h', 'Film complet, horizontal', '47 s, 1280 × 720'], ['complet-v', 'Film complet, vertical', '47 s, 720 × 1280'], ['court-h', 'Version courte, horizontale', '17 s, 1280 × 720'], ['court-v', 'Version courte, verticale', '17 s, 720 × 1280']];
 const fileSize = (u) => (statSync(join(ROOT, u)).size / 1048576).toFixed(1).replace('.', ',') + ' Mo';
 const GPATH = readFileSync(join(ROOT, 'assets/favicon.svg'), 'utf8').split('<path d="')[1].split('"')[0];
 const ZIP_SIZE = Math.round(statSync(join(ROOT, 'assets/brand/studioglsc-kit-de-marque.zip')).size / 1024) + ' Ko';
@@ -129,11 +128,6 @@ export function marque() {
         <div><h3>Présentation courte</h3><p id="boiler">StudioGLSC est le studio web indépendant de Gabin Lescoat, en Bretagne. Il crée des sites vitrines clairs et rapides pour les artisans, commerçants et indépendants : première version en 48 h, paiement ponctuel, et vous restez propriétaire de votre site.</p></div>
         <button type="button" class="btn btn-contour" data-copy="StudioGLSC est le studio web indépendant de Gabin Lescoat, en Bretagne. Il crée des sites vitrines clairs et rapides pour les artisans, commerçants et indépendants : première version en 48 h, paiement ponctuel, et vous restez propriétaire de votre site." data-copied="Texte copié">Copier le texte</button>
       </div>
-    </div></section>
-
-    <section class="section" id="films"><div class="wrap">
-      <div class="section-head"><h2>Le film de présentation, à partager.</h2><p>Quatre versions du même film : complète ou courte, horizontale pour le site et YouTube, verticale pour LinkedIn, Instagram et TikTok. Libres de droits pour présenter StudioGLSC.</p></div>
-      <ul class="bk-social">${FILMS.map(([slug, name, spec], i) => `<li><div class="bk-soc-img ${slug.endsWith('-v') ? 'av' : 'wide'}"><img src="/assets/video/studioglsc-${slug}.webp" alt="Image d’aperçu du film : ${name}" width="${slug.endsWith('-v') ? 180 : 300}" height="${slug.endsWith('-v') ? 320 : 169}" loading="lazy"></div><h3>${name}</h3><p class="discret">${spec}, ${fileSize('/assets/video/studioglsc-' + slug + '.mp4')}</p><div class="bk-dl"><a href="/assets/video/studioglsc-${slug}.mp4" download>MP4</a></div></li>`).join('')}</ul>
     </div></section>
 
     <section class="section" id="kit"><div class="wrap"><div class="bk-kit">

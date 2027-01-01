@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KB = 1024;
 const LIMITS = { // [octets bruts, octets gzip]
-  'assets/studio.css': [32 * KB, 8 * KB], 'assets/rue.css': [32 * KB, 8 * KB], 'legal.css': [8 * KB, 3 * KB], 'assets/suivi.css': [8 * KB, 3 * KB], 'assets/brand.css': [20 * KB, 6 * KB],
-  'assets/studio.js': [8 * KB, 3 * KB], 'assets/home.js': [24 * KB, 8 * KB], 'assets/apercu.js': [16 * KB, 7 * KB], 'assets/pages.js': [6 * KB, 2.5 * KB], 'assets/notfound.js': [5 * KB, 2 * KB],
+  'assets/studio.css': [32 * KB, 8 * KB], 'assets/accueil.css': [32 * KB, 8 * KB], 'legal.css': [8 * KB, 3 * KB], 'assets/suivi.css': [8 * KB, 3 * KB], 'assets/brand.css': [20 * KB, 6 * KB],
+  'assets/studio.js': [8 * KB, 3 * KB], 'assets/home.js': [24 * KB, 8 * KB], 'assets/pages.js': [6 * KB, 2.5 * KB], 'assets/notfound.js': [5 * KB, 2 * KB],
 };
 const IMAGE_MAX = 70 * KB, FONT_MAX = 30 * KB, HTML_MAX = [80 * KB, 20 * KB];
 const PAGE_BUDGET_GZ = 55 * KB; // HTML + CSS + JS d'une page (hors images et polices), compressés

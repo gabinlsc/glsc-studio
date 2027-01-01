@@ -4,6 +4,9 @@
 const NB = ' ';
 export const eur = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + '€';
 
+// --- L'offre : un abonnement mensuel, 12 mois minimum, puis libre. Le client garde son site après la première année.
+export const ABO = { site: 49, boutique: 99, mois: 12 };
+
 // --- Création de site (paiement ponctuel)
 export const GAMMES = [
   {

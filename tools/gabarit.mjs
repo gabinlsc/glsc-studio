@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, typographie } from './html.mjs';
-import { LOINTAIN } from './dessins.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/site.config.json'), 'utf8'));
@@ -19,28 +18,20 @@ export const PHOTO = existsSync(join(ROOT, 'assets/img/gabin.webp')) ? '/assets/
 const G = readFileSync(join(ROOT, 'assets/favicon.svg'), 'utf8').split('<path d="')[1].split('"')[0].replace(/\d+\.\d+/g, (x) => String(+(+x).toFixed(2)));
 const LOGO = `<a class="logo" href="/" aria-label="StudioGLSC, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFFFFF"/><path d="${G}" fill="#2447D6"/></svg><span>StudioGLSC</span></a>`;
 
-const LIENS = [['/demos/', 'Démos'], ['/#offres', 'Tarifs'], ['/sites-pour/', 'Métiers'], ['/blog/', 'Journal'], ['/a-propos/', 'Qui je suis']];
-const barre = (path) => {
-  const liens = LIENS.map(([href, t]) => `<a href="${path === '/' ? href.replace(/^\/#/, '#') : href}"${href === path ? ' aria-current="page"' : path.startsWith(href) ? ' aria-current="true"' : ''}>${t}</a>`).join('');
-  return `<header class="barre" id="header"><nav class="wrap" aria-label="Principal">
+const LIENS = [['/#exemples', 'Exemples'], ['/#offres', 'Prix']];
+const barre = (path) => `<header class="barre" id="header"><nav class="wrap" aria-label="Principal">
     ${LOGO}
-    <div class="liens" id="desktop-nav">${liens}<a class="tel" href="${TEL.href}">${TEL.texte}</a></div>
-    <div class="pouce"><a class="btn btn-blanc" href="${TEL.href}">Appeler</a><button class="btn btn-trait" type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu">Menu</button></div>
-    <div class="menu" id="mobile-menu" hidden>${liens}</div>
+    <div class="liens">${LIENS.map(([href, t]) => `<a href="${path === '/' ? href.slice(1) : href}">${t}</a>`).join('')}<a class="btn btn-blanc" href="${TEL.href}">Appeler<span class="chiffres"> le ${TEL.texte}</span></a></div>
   </nav></header>`;
-};
 
-// Colonnes du pied de page : remplies par build-site.mjs, qui connaît les métiers et les villes.
-let COLONNES = [];
-export const reglerPied = (colonnes) => { COLONNES = colonnes; };
+const PIED = [['/sites-pour/', 'Par métier'], ['/creation-site-web/', 'Par ville'], ['/blog/', 'Conseils'], ['/a-propos/', 'Qui je suis'], ['/cgv.html', 'Conditions de vente'], ['/cgu.html', 'Conditions d’utilisation'], ['/mentions-legales.html', 'Mentions légales']];
 const pied = () => `<footer class="pied">
-      <div class="colonnes">${COLONNES.map(([titre, liens]) => `<div><p>${titre}</p><ul>${liens.map(([href, t]) => `<li><a href="${href}">${esc(t)}</a></li>`).join('')}</ul></div>`).join('')}</div>
-      <div class="mentions"><p>StudioGLSC, Gabin Lescoat, entrepreneur individuel. SIREN 132 216 086. TVA non applicable, art. 293 B du CGI.</p><button type="button" id="theme-toggle" hidden>Éteindre la lumière</button></div>
+      <ul>${PIED.map(([href, t]) => `<li><a href="${href}">${t}</a></li>`).join('')}</ul>
+      <p>StudioGLSC, Gabin Lescoat, entrepreneur individuel. SIREN 132 216 086. TVA non applicable, art. 293 B du CGI.</p>
     </footer>`;
-const LOIN = `<div class="lointain" aria-hidden="true">${LOINTAIN}</div>`;
 // Fin de page : l'invitation à appeler (toutes les pages), un contenu propre (le formulaire de l'accueil) ou le pied de page seul.
-export const fin = ({ titre = 'On ouvre la vôtre ?', contenu, encre = false, seul = false } = {}) => `<section class="fin${encre ? ' encre' : ''}${seul ? ' seul' : ''}"${seul ? '' : ' id="contact"'}>${LOIN}<div class="wrap">
-    ${seul ? '' : contenu || `<div class="rappel"><h2>${titre}</h2><div><p class="numero"><a href="${TEL.href}">${TEL.texte}</a></p><p class="rangee"><a class="btn btn-blanc" href="/#contact">Demander un devis gratuit</a><a href="mailto:pro@glsc.fr">pro@glsc.fr</a></p></div></div>`}
+export const fin = ({ titre = 'On en parle ?', contenu, encre = false, seul = false } = {}) => `<section class="fin${encre ? ' encre' : ''}${seul ? ' seul' : ''}"${seul ? '' : ' id="contact"'}><div class="wrap">
+    ${seul ? '' : contenu || `<div class="rappel"><h2>${titre}</h2><div><p class="numero"><a href="${TEL.href}">${TEL.texte}</a></p><p class="rangee"><a class="btn btn-blanc" href="/#contact">Rappelez-moi</a><a href="mailto:pro@glsc.fr">pro@glsc.fr</a></p></div></div>`}
     ${pied()}
   </div></section>`;
 

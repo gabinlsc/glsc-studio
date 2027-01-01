@@ -66,17 +66,11 @@ button { cursor: pointer; }
 .barre nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 18px 0; }
 .logo { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--blanc); font: 700 20px/1 var(--titre-police); letter-spacing: -.03em; text-decoration: none; }
 .logo svg { width: 36px; height: 36px; }
-.liens { display: flex; align-items: center; gap: 26px; font-weight: 500; }
-.liens a, .menu a { color: var(--blanc); text-decoration: none; }
-.liens a { padding: 10px 0; }
-.liens a:hover, .liens [aria-current], .menu [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
-.liens .tel { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
-.pouce { display: none; gap: 8px; }
-.pouce .btn { min-height: 46px; padding: 0 13px; font-size: 16px; }
-.menu { display: flex; flex-direction: column; width: 100%; padding: 10px 0 6px; font-size: 26px; font-weight: 600; }
-.menu a { padding: 12px 0; border-top: 1px solid #7f95ea; }
-@media (max-width: 960px) { .liens { display: none; } .pouce { display: flex; } }
-@media (min-width: 961px) { .menu { display: none; } }
+.liens { display: flex; align-items: center; gap: 30px; font-size: 20px; font-weight: 600; }
+.liens a:not(.btn) { padding: 10px 0; color: var(--blanc); text-decoration: none; }
+.liens a:not(.btn):hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.liens .btn { font-size: 19px; white-space: pre; }
+@media (max-width: 800px) { .liens a:not(.btn), .chiffres { display: none; } }
 
 /* ---------- Haut de page, sections ---------- */
 .haut { position: relative; background: var(--bleu); color: var(--blanc); overflow: hidden; }
@@ -271,9 +265,6 @@ h1 + .chapeau, h2 + .chapeau { margin-top: 20px; }
 .fin.encre { background: var(--encre); } .fin.seul { padding-top: 20px; }
 .fin > .wrap { position: relative; }
 .fin a:not(.btn) { color: var(--blanc); }
-.lointain { position: absolute; left: 0; bottom: 0; width: 2400px; height: 300px; opacity: .2; }
-.lointain svg { width: 100%; height: 100%; max-width: none; }
-.fin.encre .lointain path { fill: var(--profond); }
 .rappel { display: flex; flex-wrap: wrap; gap: 28px 64px; align-items: flex-end; justify-content: space-between; }
 .rappel h2 { flex: 1 1 420px; min-width: 0; font-size: clamp(38px, 5.2vw, 68px); }
 .numero { font: 700 clamp(34px, 4.4vw, 56px)/1.02 var(--titre-police); letter-spacing: -.035em; white-space: nowrap; }
@@ -281,11 +272,9 @@ h1 + .chapeau, h2 + .chapeau { margin-top: 20px; }
 .rappel .rangee { margin-top: 14px; }
 .pied { margin-top: 64px; padding: 28px 0 26px; border-top: 1px solid #7f95ea; font-size: 16px; }
 .seul .pied { margin-top: 0; border-top: 0; }
-.colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 28px 24px; }
-.colonnes p { margin-bottom: 8px; font-weight: 600; } .colonnes ul { padding: 0; list-style: none; }
-.colonnes a { display: block; padding: 5px 0; text-decoration: none; } .colonnes a:hover { text-decoration: underline; }
-.mentions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; margin-top: 28px; font-size: 15px; }
-.mentions button { min-height: 44px; padding: 0 14px; border: 1px solid #7f95ea; border-radius: 10px; background: none; color: inherit; font-weight: 600; }
+.pied ul { display: flex; flex-wrap: wrap; gap: 4px 26px; padding: 0; list-style: none; }
+.pied a { display: block; padding: 8px 0; }
+.pied p { margin-top: 14px; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .barre, .fin, .marge, .onglets { display: none; } .haut { background: none; color: #000; } }
@@ -299,6 +288,3 @@ h1 + .chapeau, h2 + .chapeau { margin-top: 20px; }
 .gros-prix ~ .autres-prix { margin-top: 12px; max-width: 40ch; }
 .duo > .papiers { margin-top: 0; }
 .sur-comptoir { padding-top: clamp(70px, 8vw, 112px); overflow: hidden; }
-@media (max-width: 400px) { .logo { gap: 8px; font-size: 18px; } .pouce { gap: 6px; } .pouce .btn { padding: 0 9px; } }
-@media (max-width: 380px) { .logo { font-size: 17px; } .pouce .btn { padding: 0 8px; font-size: 15px; } }
-@media (max-width: 350px) { .logo span { display: none; } }

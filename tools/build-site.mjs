@@ -9,7 +9,7 @@ import { AILLEURS, VILLES as VILLES_BRUT } from './content/villes.mjs';
 import { ARTICLES as ARTICLES_BRUT } from './content/blog.mjs';
 import { DEMOS } from './content/demos.mjs';
 import * as OF from './content/offres.mjs';
-import { CFG, ORIGIN, ROOT, registre, reglerPied } from './gabarit.mjs';
+import { CFG, ORIGIN, ROOT, registre } from './gabarit.mjs';
 import { accueil } from './pages/accueil.mjs';
 import { demos } from './pages/demos.mjs';
 import { journal } from './pages/journal.mjs';
@@ -31,13 +31,6 @@ const remplir = (v) => {
 const METIERS = remplir(METIERS_BRUT), VILLES = remplir(VILLES_BRUT), ARTICLES = remplir(ARTICLES_BRUT);
 
 for (const d of ['a-propos', 'sites-pour', 'creation-site-web', 'blog', 'marque', 'suivi']) rmSync(join(ROOT, d), { recursive: true, force: true });
-
-reglerPied([
-  ['Le studio', [['/demos/', 'Les démos'], ['/#offres', 'Les tarifs'], ['/blog/', 'Le journal'], ['/a-propos/', 'Qui je suis'], ['/marque/', 'Kit de marque']]],
-  ['Votre métier', [...METIERS.map((m) => [`/sites-pour/${m.slug}/`, m.name]), ['/sites-pour/', 'Un autre métier']]],
-  ['Votre ville', [...VILLES.map((v) => [`/creation-site-web/${v.slug}/`, v.name]), ['/creation-site-web/', 'Ailleurs en Bretagne']]],
-  ['Les papiers', [['/cgv.html', 'Conditions de vente'], ['/cgu.html', 'Conditions d’utilisation'], ['/mentions-legales.html', 'Mentions légales']]],
-]);
 
 accueil(VILLES);
 demos(DEMOS);
