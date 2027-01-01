@@ -14,7 +14,6 @@ for (const theme of ['light', 'dark']) {
     const page = await ctx.newPage();
     await page.goto(base + path, { waitUntil: 'networkidle' });
     await page.addStyleTag({ content: '.rv{opacity:1!important;transform:none!important;transition:none!important}' }); // démos : apparitions au défilement
-    if (path === '/') await page.waitForTimeout(3600); // l'enseigne d'exemple finit de s'écrire
     await page.evaluate(axeSource);
     // Thème sombre : le bleu de la marque (#2447D6) est gardé tel quel sur fond sombre, par choix de cohérence visuelle ; le contraste y est donc volontairement inférieur à AA.
     const res = await page.evaluate((dark) => axe.run(document, { resultTypes: ['violations'], rules: dark ? { 'color-contrast': { enabled: false } } : {} }), theme === 'dark');

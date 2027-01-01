@@ -18,23 +18,20 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Une erreur est survenue (' + r.status + ').'); e.status = r.status; throw e; } return j; }); });
   }
 
-  /* La phase du chantier choisit le dessin et la phrase : plans, murs, toit, ouvert. Une étape au nom inconnu garde son nom. */
+  /* L'étape en cours donne le titre et la phrase. Une étape au nom inconnu garde son nom. */
   var PHASES = [
-    [/cadr|brief|début|plan/i, 'On dessine les plans.', 'On se met d’accord sur le contenu, les photos et le planning. S’il me manque quelque chose, je vous l’écris plus bas.'],
-    [/maquett|version|créa|dével|ajust/i, 'Les murs sont montés.', 'La première version prend forme. Dites-moi ce qui ne va pas, tout se change encore.'],
-    [/ligne|livr|final/i, 'On accroche l’enseigne.', 'Dernières vérifications avant l’ouverture.']
+    [/cadr|brief|début|plan/i, 'On prépare votre site', 'S’il me manque quelque chose, je vous l’écris plus bas.'],
+    [/maquett|version|créa|dével|ajust/i, 'Votre site est en cours', 'Dites-moi ce qui ne va pas, tout peut encore changer.'],
+    [/ligne|livr|final/i, 'Bientôt en ligne', 'Je fais les dernières vérifications.']
   ];
   function phase(p) {
-    var i = p.steps.findIndex(function (s) { return s.state === 'current'; }), fini = p.status === 'done', n = 3, titre = 'C’est ouvert !', texte = 'Votre site est en ligne et les clés sont à vous.';
-    if (!fini) {
-      if (i < 0) i = Math.max(0, p.steps.findIndex(function (s) { return s.state !== 'done'; }));
-      var nom = (p.steps[i] || { label: 'Votre chantier' }).label;
-      n = PHASES.findIndex(function (x) { return x[0].test(nom); });
-      if (n < 0) { n = Math.min(2, Math.floor(i * 3 / Math.max(1, p.steps.length))); titre = nom; texte = 'C’est l’étape en cours.'; } else { titre = PHASES[n][1]; texte = PHASES[n][2]; }
+    var titre = 'Votre site est en ligne', texte = '';
+    if (p.status !== 'done') {
+      var etape = p.steps.find(function (s) { return s.state === 'current'; }) || p.steps.find(function (s) { return s.state !== 'done'; }) || p.steps[0];
+      var nom = etape ? etape.label : 'Votre site', connue = PHASES.find(function (x) { return x[0].test(nom); });
+      titre = connue ? connue[1] : nom; texte = connue ? connue[2] : 'C’est l’étape en cours.';
     }
-    $('#p-phase').textContent = titre; $('#p-texte').textContent = texte; $('#chantier').dataset.phase = n;
-    $('#chantier').setAttribute('aria-label', 'Dessin du chantier : ' + ['les plans', 'les murs et l’échafaudage', 'le toit et l’enseigne', 'la boutique est ouverte'][n]);
-    $('#ch-enseigne').textContent = p.client && p.client.length <= 22 ? p.client : 'Votre site';
+    $('#p-phase').textContent = titre; $('#p-texte').textContent = texte;
   }
 
   function render(p) {

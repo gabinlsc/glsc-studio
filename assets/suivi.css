@@ -1,17 +1,13 @@
-/* StudioGLSC : le suivi de chantier d'un client (/suivi/). S'ajoute à studio.css. */
-.suivi h2 { font-size: clamp(30px, 3.6vw, 46px); } .suivi .haut h1 { font-size: clamp(40px, 5.4vw, 70px); }
-.etat { padding-block: clamp(30px, 6vw, 90px) clamp(60px, 10vw, 150px); }
-.qui { margin-bottom: 12px; } .qui strong { display: block; } .qui strong, .qui span { overflow-wrap: anywhere; }
-.p-steps { display: flex; flex-wrap: wrap; gap: 10px; margin: 30px 0 0; padding: 0; list-style: none; }
-.p-step { display: flex; align-items: center; min-height: 50px; padding: 0 20px; border: 2px solid var(--blanc); border-radius: 12px; font-weight: 600; } .p-step.done, .p-step.current { background: var(--blanc); color: var(--bleu); } .p-step.current { box-shadow: 0 0 0 4px var(--bleu), 0 0 0 7px var(--or); }
+/* StudioGLSC : la page privée d'un client (/suivi/). S'ajoute à studio.css. */
+.suivi h1 { font-size: clamp(36px, 4.6vw, 60px); } .qui { margin-bottom: 14px; overflow-wrap: anywhere; } #project > * + * { margin-top: 32px; }
+.p-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
+.p-step { min-height: 48px; padding: 9px 22px; border-radius: 99px; background: var(--pale); color: var(--discret); font-weight: 600; } .p-step.done { background: var(--blanc); color: var(--encre); } .p-step.current { background: var(--bleu); color: var(--blanc); }
 .p-done { margin-top: 24px; font-weight: 600; }
-.chantier { width: 100%; height: auto; } .chantier > g { transition: opacity .6s; }
-.ch-plan, .ch-murs, .ch-toit, .ch-echafaud { opacity: 0; } [data-phase="0"] .ch-plan, [data-phase="1"] .ch-murs, [data-phase="1"] .ch-echafaud, [data-phase="2"] :is(.ch-murs, .ch-toit, .ch-echafaud), [data-phase="3"] :is(.ch-murs, .ch-toit) { opacity: 1; }
-.thread { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
-.bubble { align-self: flex-start; max-width: 84%; padding: 14px 20px; border-radius: 18px 18px 18px 0; background: var(--fond-doux); overflow-wrap: anywhere; } .bubble.client { align-self: flex-end; border-radius: 18px 18px 0 18px; background: var(--bleu); color: var(--blanc); }
-.bubble small { display: block; font-size: 15px; } .pre-wrap { white-space: pre-wrap; }
-.suivi form { margin-top: 26px; } .suivi form .btn { margin-top: 12px; } .etat-envoi:not(:empty) { margin-top: 12px; font-weight: 600; }
-.drop { display: block; margin-top: 26px; padding: 34px 24px; border: 4px dashed var(--fort); text-align: center; cursor: pointer; } .drop svg { width: 92px; margin: 0 auto 12px; overflow: visible; } .drop strong, .drop span { display: block; } .drop strong { font-size: 20px; color: var(--lien); } .drop.over { background: var(--fond-doux); } #file-input:focus-visible + .drop { outline: 3px solid var(--or); outline-offset: 3px; } .drop + .discret { margin-top: 12px; }
-.fichiers { margin-top: 16px; } .fichiers li { padding: 12px 0; border-bottom: 1px solid var(--filet); overflow-wrap: anywhere; } .fichiers small { display: block; color: var(--discret); font-size: 15px; }
-.rendez-vous { margin-top: 22px; } .rendez-vous li { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; padding: 16px 0; border-top: 1px solid var(--filet-doux); } .rendez-vous strong { flex: 0 1 220px; font-size: 21px; } .rendez-vous span { flex: 1 1 280px; } .rendez-vous .btn { min-height: 48px; }
-.prive { padding-block: 30px; }
+.thread { display: flex; flex-direction: column; gap: 12px; }
+.bubble { align-self: flex-start; max-width: 88%; padding: 14px 20px; border-radius: 22px 22px 22px 4px; background: var(--ciel); overflow-wrap: anywhere; } .bubble.client { align-self: flex-end; border-radius: 22px 22px 4px 22px; background: var(--bleu); color: var(--blanc); }
+.bubble small { display: block; font-size: 16px; } .pre-wrap { white-space: pre-wrap; }
+.suivi form .btn { margin-top: 14px; } .etat-envoi:not(:empty) { margin-top: 12px; font-weight: 600; }
+.drop { display: block; margin-top: 18px; padding: 34px 24px; border: 3px dashed var(--bleu); border-radius: 26px; text-align: center; cursor: pointer; } .drop strong, .drop span { display: block; } .drop strong { color: var(--lien); font-size: 23px; } .drop.over { background: var(--ciel); } #file-input:focus-visible + .drop { outline: 4px solid var(--encre); outline-offset: 3px; } .drop + .discret { margin-top: 12px; }
+.fichiers { margin-top: 16px; } .fichiers li { padding: 12px 0; border-bottom: 2px solid var(--pale); overflow-wrap: anywhere; } .fichiers small { display: block; color: var(--discret); font-size: 16px; }
+.rendez-vous li { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; padding: 16px 0; } .rendez-vous li + li { border-top: 2px solid var(--pale); } .rendez-vous strong { flex: 0 1 220px; } .rendez-vous span { flex: 1 1 280px; }
+.prive { text-align: center; }

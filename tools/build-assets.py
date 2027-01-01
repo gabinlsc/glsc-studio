@@ -1,6 +1,6 @@
 """Polices (Inter, hébergées sur le site, sous-ensemble latin en woff2), aperçus des démos et image de partage.
 Nécessite Pillow, fonttools, brotli et Chromium (Playwright) ; ne sert qu'à régénérer assets/ : le site, lui, est statique.
-  python3 tools/build-assets.py fonts   |  thumbs <dossier glsc.fr servi sur />  |  og"""
+  python3 tools/build-assets.py fonts   |  thumbs <dossier glsc.fr servi sur />  |  brand"""
 import os, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FONTS = os.path.join(ROOT, "assets/fonts")
@@ -27,7 +27,7 @@ def thumbs():
 ACCENT, INK, BG = (36, 71, 214), (11, 18, 32), (246, 247, 249)
 
 def brand():
-    """Favicon (SVG + PNG) et image de partage 1200×630."""
+    """Favicon (SVG + PNG). L'image de partage est faite par tools/build-brand.mjs."""
     from PIL import Image, ImageDraw, ImageFont
     from fontTools.ttLib import TTFont
     from fontTools.pens.svgPathPen import SVGPathPen
@@ -47,24 +47,7 @@ def brand():
         d.text((n / 2 - (tb[0] + tb[2]) / 2, n / 2 - (tb[1] + tb[3]) / 2), "G", font=fnt, fill=(255, 255, 255, 255))
         out = im.resize((size, size), Image.LANCZOS)
         (out.convert("RGB") if bleed else out).save(os.path.join(ROOT, "assets", name))
-    # Image de partage
-    W, H = 1200, 630; im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
-    for x in range(0, W, 40): d.line((x, 0, x, H), fill=(232, 235, 241))
-    for y in range(0, H, 40): d.line((0, y, W, y), fill=(232, 235, 241))
-    d.rectangle((0, 0, W, 8), fill=ACCENT)
-    F = lambda n, s: ImageFont.truetype(f"{SRC}/{n}.otf", s)
-    d.rounded_rectangle((72, 72, 120, 120), 12, fill=ACCENT); d.text((96, 96), "G", font=F("InterDisplay-Bold", 32), fill="white", anchor="mm")
-    d.text((136, 96), "StudioGLSC", font=F("InterDisplay-Bold", 32), fill=INK, anchor="lm")
-    d.text((72, 190), "Un site web", font=F("InterDisplay-Bold", 104), fill=INK)
-    d.text((72, 300), "à votre image.", font=F("InterDisplay-Bold", 104), fill=ACCENT)
-    d.text((72, 440), "Sites vitrines rapides et adaptés au mobile, en Bretagne.", font=F("Inter-Medium", 30), fill=(90, 100, 120))
-    x = 72
-    for t in ("Première version sous 48 h", "One-Page Express · 550 €", "Sans abonnement obligatoire"):
-        fnt = F("Inter-SemiBold", 22); w = d.textlength(t, font=fnt) + 36
-        d.rounded_rectangle((x, 510, x + w, 562), 26, fill="white", outline=(214, 220, 230), width=2)
-        d.text((x + 18, 536), t, font=fnt, fill=INK, anchor="lm"); x += w + 12
-    im.save(os.path.join(ROOT, "assets/img/og.png"), optimize=True)
-    print("favicon + og")
+    print("favicon")
 
 if __name__ == "__main__":
     {"fonts": fonts, "thumbs": thumbs, "brand": brand}[sys.argv[1]]()

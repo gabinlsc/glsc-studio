@@ -119,6 +119,6 @@ ok('anciennes adresses des démos : redirigées');
 
 // 10. galerie /demos/
 {
-  const { pg, ctx } = await open('/demos/'); assert.equal(await pg.locator('.demo').count(), 6); assert.equal(await pg.locator('.demo a.btn[href^="/demos/"]').count(), 6); ok('galerie : six démos listées'); await ctx.close();
+  const { pg, ctx } = await open('/demos/'); assert.equal(await pg.locator('.demos li').count(), 6); assert.equal(await pg.locator('.demos a[href^="/demos/"]').count(), 6); ok('galerie : six démos listées'); await ctx.close();
 }
 await b.close(); close();

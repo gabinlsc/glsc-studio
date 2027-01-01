@@ -4,11 +4,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { AUTRE_METIER, METIERS as METIERS_BRUT } from './content/metiers.mjs';
-import { AILLEURS, VILLES as VILLES_BRUT } from './content/villes.mjs';
+import { METIERS as METIERS_BRUT } from './content/metiers.mjs';
+import { VILLES as VILLES_BRUT } from './content/villes.mjs';
 import { ARTICLES as ARTICLES_BRUT } from './content/blog.mjs';
 import { DEMOS } from './content/demos.mjs';
-import * as OF from './content/offres.mjs';
+import { T } from './content/offres.mjs';
 import { CFG, ORIGIN, ROOT, registre } from './gabarit.mjs';
 import { accueil, contact, demos, prix } from './pages/accueil.mjs';
 import { journal } from './pages/journal.mjs';
@@ -20,8 +20,8 @@ import { perdu } from './pages/perdu.mjs';
 import { suivi } from './pages/suivi.mjs';
 import { villes } from './pages/villes.mjs';
 
-// Les textes citent les prix par jetons ({{express}}, {{pack}}…), remplis ici depuis tools/content/offres.mjs.
-const JETONS = { ...OF.T, rate: OF.eur(OF.RATE_H), sMax: OF.eur(OF.SERENITE[2].month) };
+// Les textes citent les prix par jetons ({{site}}, {{boutique}}…), remplis ici depuis tools/content/offres.mjs.
+const JETONS = T;
 const remplir = (v) => {
   if (typeof v === 'string') return v.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (typeof JETONS[k] !== 'string') throw new Error(`prix inconnu dans un texte : ${m}`); return JETONS[k]; });
   if (Array.isArray(v)) return v.map(remplir);
@@ -35,8 +35,8 @@ accueil(VILLES);
 prix();
 demos(DEMOS);
 contact();
-metiers(METIERS, remplir(AUTRE_METIER), ARTICLES, OF.GAMMES[0].price);
-villes(VILLES, AILLEURS);
+metiers(METIERS, ARTICLES);
+villes(VILLES);
 journal(ARTICLES, METIERS);
 moi();
 papiers();
@@ -44,9 +44,7 @@ suivi();
 perdu();
 marque();
 
-// ---------------------------------------------------------------- prix pour le simulateur, plan du site, index de recherche
-writeFileSync(join(ROOT, 'assets/offres.js'), `/* Généré par tools/build-site.mjs depuis tools/content/offres.mjs : ne pas modifier à la main. */\nwindow.OFFRES = ${JSON.stringify(OF.clientData())};\n`);
-
+// ---------------------------------------------------------------- plan du site, index de recherche
 const LEGAL = /^\/[\w-]+\.html$/;
 const priorite = (p) => (p === '/' ? '1.0' : LEGAL.test(p) ? '0.3' : /^\/(blog|sites-pour|creation-site-web|demos)\/$/.test(p) ? '0.7' : p.startsWith('/blog/') ? '0.6' : '0.8');
 const adresses = ['/', ...registre.map((r) => r.path)];
@@ -62,7 +60,7 @@ console.log(`${registre.length + 1} pages indexées · index de recherche : ${ch
 // ---------------------------------------------------------------- empreintes des feuilles de style et scripts
 // Chaque lien local vers un .css ou .js reçoit ?v=<empreinte du fichier> : une mise à jour est vue tout de suite, même si le navigateur a gardé l'ancienne version en cache.
 {
-  const SKIP = new Set(['node_modules', '.git', 'tools', 'tests', 'docs', 'branding', 'deploy', '.github']);
+  const SKIP = new Set(['node_modules', '.git', 'tools', 'tests', 'docs', 'branding', 'deploy', '.github', 'promo']);
   const pagesAll = [];
   (function walk(d) { for (const f of readdirSync(d, { withFileTypes: true })) { if (SKIP.has(f.name)) continue; const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (f.name.endsWith('.html')) pagesAll.push(p); } })(ROOT);
   const hashes = new Map();

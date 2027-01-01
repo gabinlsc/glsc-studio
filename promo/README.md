@@ -1,5 +1,7 @@
 # Film promotionnel StudioGLSC
 
+> **Ces films citent l'ancienne offre (590 €, 29 € par mois).** Elle n'est plus vendue : ne pas les publier tels quels. Les anciens prix sont figés dans `promo/offres.js`, qui ne suit plus le site.
+
 Film de 47 s (1920 × 1080, 30 i/s) construit comme une page web animée, puis enregistré image par image.
 
 - `index.html`, `promo.css`, `promo.js` : la « scène ». `promo.js` ne contient aucune animation CSS : `render(t)` place tout à l'instant `t`, donc le rendu est identique à chaque passage (déterministe).
@@ -17,7 +19,7 @@ CHROMIUM_PATH=… node promo/render.mjs promo/dist/studioglsc-court.mp4 --audio 
 CHROMIUM_PATH=… node promo/render.mjs --frames 5,12.5,41 /tmp/controle   # images fixes pour vérifier
 ```
 
-Pour changer un texte, un prix ou une durée : modifier `index.html` / `promo.js` (les instants des scènes sont dans l'objet `T`, les coupes de la musique dans `audio.py`). Les prix des films suivent le site : ils sont lus dans `assets/offres.js`, généré par `node tools/build-site.mjs` depuis `tools/content/offres.mjs`. Après un changement de prix, relancer le build puis refaire les films.
+Pour changer un texte, un prix ou une durée : modifier `index.html` / `promo.js` (les instants des scènes sont dans l'objet `T`, les coupes de la musique dans `audio.py`). Les prix des films sont dans `promo/offres.js`.
 
 ## Spots verticaux (`spot/`)
 
@@ -40,7 +42,7 @@ Dessins animés 1080 × 1920, 30 i/s, pour Instagram, TikTok et YouTube Shorts, 
 | `yeti` | `yeti.js` | 18,5 s | La boutique que certains disent avoir vue |
 | `fantome` | `fantome.js` | 18 s | Sans site, sur internet, vous êtes un fantôme |
 
-`atelier.js` contient les outils et les personnages communs ; chaque spot dessine l'instant `t`, toujours à l'identique. Les bandes-son sont synthétisées par `audio.py`. Les prix viennent de `assets/offres.js`.
+`atelier.js` contient les outils et les personnages communs ; chaque spot dessine l'instant `t`, toujours à l'identique. Les bandes-son sont synthétisées par `audio.py`. Les prix viennent de `promo/offres.js`.
 
 ```
 python3 -I promo/spot/audio.py dino promo/dist/dino.wav
