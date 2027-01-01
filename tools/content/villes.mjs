@@ -18,7 +18,7 @@ export const VILLES = [
   {
     slug: 'quimper', name: 'Quimper', dept: 'Finistère',
     local: ['Faïence, crêperies, boutiques du centre : à Quimper, le savoir-faire se montre.', 'De bonnes photos de votre travail valent mieux qu’un long texte.'],
-    faq: ['Je suis artisan d’art. Puis-je vendre mes pièces ?', 'Oui, avec une boutique en ligne à {{boutique}} par mois.'],
+    faq: ['Je suis artisan d’art. Puis-je vendre mes pièces ?', 'Oui, avec une boutique en ligne à {{boutique}} par mois, un an minimum.'],
   },
   {
     slug: 'brest', name: 'Brest', dept: 'Finistère',

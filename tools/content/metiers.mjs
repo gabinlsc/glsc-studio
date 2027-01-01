@@ -4,7 +4,7 @@ export const METIERS = [
   {
     slug: 'artisans-btp', name: 'Artisans du bâtiment', short: 'Plombiers, électriciens, couvreurs, maçons, peintres', h1: 'Site internet pour artisan',
     title: 'Site internet pour artisan du bâtiment',
-    desc: 'Site internet pour plombier, électricien, couvreur, maçon ou peintre en Bretagne : téléphone, photos de chantiers, zone. {{site}} par mois.',
+    desc: 'Site internet pour plombier, électricien, couvreur, maçon ou peintre en Bretagne : téléphone, photos de chantiers, zone. {{site}} par mois, un an minimum.',
     points: [
       ['Votre numéro', 'En haut de chaque page. On appuie, ça appelle.'],
       ['Votre zone', 'Les communes où vous vous déplacez.'],
@@ -22,14 +22,14 @@ export const METIERS = [
   {
     slug: 'commercants', name: 'Commerçants', short: 'Boutiques, cavistes, fleuristes, librairies', h1: 'Site internet pour commerçant',
     title: 'Site internet pour commerçant et boutique',
-    desc: 'Site internet pour boutique, caviste, fleuriste ou librairie en Bretagne : horaires, adresse, produits. {{site}} par mois, ou {{boutique}} pour vendre en ligne.',
+    desc: 'Site internet pour boutique, caviste, fleuriste ou librairie en Bretagne : horaires, adresse, produits. {{site}} ou {{boutique}} par mois, un an minimum.',
     points: [
       ['Vos horaires', 'Avec les congés et les jours fériés.'],
       ['Votre adresse', 'Et l’itinéraire en un clic.'],
       ['Vos produits', 'Quelques belles photos.'],
       ['Vos nouveautés', 'Arrivages, promotions, animations.'],
       ['Votre numéro', 'Pour demander si un article est en stock.'],
-      ['La vente en ligne', 'Avec une boutique, à {{boutique}} par mois.'],
+      ['La vente en ligne', 'Avec une boutique, à {{boutique}} par mois, un an minimum.'],
     ],
     faq: [
       ['Dois-je vendre en ligne ?', 'Pas forcément. Un site simple suffit pour faire venir les gens en boutique.'],
@@ -105,7 +105,7 @@ export const METIERS = [
     ],
     faq: [
       ['Qui met le site à jour ?', 'Moi. Un membre du bureau m’envoie les changements.'],
-      ['Peut-on payer l’adhésion en ligne ?', 'Oui, avec un lien vers un service d’adhésion, ou avec une boutique à {{boutique}} par mois.'],
+      ['Peut-on payer l’adhésion en ligne ?', 'Oui, avec un lien vers un service d’adhésion, ou avec une boutique à {{boutique}} par mois, un an minimum.'],
     ],
     related: ['cout-site-vitrine-artisan', 'site-rapide-mobile'],
   },

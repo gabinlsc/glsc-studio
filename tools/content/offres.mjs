@@ -1,5 +1,5 @@
 // Source unique des prix. Pour changer un prix : le modifier ici, lancer `node tools/build-site.mjs` (pages, CGV et données structurées suivent),
-// puis `node tools/build-brand.mjs partage` (image de partage).
+// puis `node tools/build-brand.mjs partage` (image de partage) et refaire les vidéos (promo/README.md).
 const NB = '\u00a0';
 export const eur = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + '€';
 

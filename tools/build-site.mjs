@@ -8,7 +8,7 @@ import { METIERS as METIERS_BRUT } from './content/metiers.mjs';
 import { VILLES as VILLES_BRUT } from './content/villes.mjs';
 import { ARTICLES as ARTICLES_BRUT } from './content/blog.mjs';
 import { DEMOS } from './content/demos.mjs';
-import { T } from './content/offres.mjs';
+import { ABO, T } from './content/offres.mjs';
 import { CFG, ORIGIN, ROOT, registre } from './gabarit.mjs';
 import { accueil, contact, demos, prix } from './pages/accueil.mjs';
 import { journal } from './pages/journal.mjs';
@@ -54,6 +54,7 @@ const cherchables = [
   { path: '/', title: 'Accueil', desc: 'Création de sites internet en Bretagne', keywords: 'accueil' },
   ...registre,
 ];
+writeFileSync(join(ROOT, 'promo/offres.js'), `/* Généré par tools/build-site.mjs depuis tools/content/offres.mjs : ne pas modifier à la main. */\nwindow.OFFRES = ${JSON.stringify(ABO)};\n`);
 writeFileSync(join(ROOT, 'assets/search-index.json'), JSON.stringify(cherchables.map((r) => ({ u: r.path, t: r.title.replace(' · StudioGLSC', ''), d: r.desc, k: r.keywords }))));
 console.log(`${registre.length + 1} pages indexées · index de recherche : ${cherchables.length} entrées`);
 

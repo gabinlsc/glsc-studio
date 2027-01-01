@@ -11,9 +11,9 @@ const TELEPHONES = ['btp', 'gite', 'restaurant', 'club', 'coiffeur']; // de gauc
 export function accueil(villes) {
   page({
     path: '/', classe: 'accueil', search: null,
-    title: sansInsec(`Création de sites internet en Bretagne, ${T.site} par mois · StudioGLSC`),
+    title: sansInsec('StudioGLSC, création de sites internet pour artisans et commerçants'),
     desc: sansInsec(`Création de sites internet pour artisans, commerçants et associations en Bretagne. ${T.site} par mois, un an minimum. Gabin Lescoat, ${TEL.texte}.`),
-    ogTitle: 'Création de sites internet', ogDesc: sansInsec(`${T.site} par mois. Artisans, commerçants et associations en Bretagne.`),
+    ogTitle: 'Création de sites internet', ogDesc: sansInsec(`${T.site} par mois, un an minimum. Artisans, commerçants et associations en Bretagne.`),
     jsonld: [{
       '@type': 'ProfessionalService', name: 'StudioGLSC', url: ORIGIN + '/', description: 'Création de sites internet pour artisans, commerçants et associations en Bretagne.',
       email: 'pro@glsc.fr', telephone: CFG.phone, areaServed: ['Bretagne', ...villes.map((v) => v.name)], sameAs, founder: { '@type': 'Person', name: 'Gabin Lescoat', url: 'https://glsc.fr/' },

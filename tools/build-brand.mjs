@@ -39,10 +39,10 @@ await shot('studioglsc-banniere-1500x500.png', 1500, 500, `<div style="width:150
   html,body{margin:0;width:1200px;height:630px;overflow:hidden}body{background:#dfe8ff;font-family:Inter;color:#0b1220;position:relative}
   .brand{position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:16px;font:700 36px/1 ID;letter-spacing:-.03em}.brand svg{width:60px;height:60px}.brand b{color:#2447d6}
   h1{position:absolute;left:72px;top:160px;margin:0;font:700 84px/1.02 ID;letter-spacing:-.035em}
-  .prix{position:absolute;left:72px;top:452px;font:600 44px/1 Inter}.prix b{color:#2447d6;font:700 122px/1 ID;letter-spacing:-.045em}
+  .prix{position:absolute;left:72px;top:428px;font:600 44px/1 Inter}.prix small{display:block;margin-top:14px;font:600 32px/1 Inter}.prix b{color:#2447d6;font:700 122px/1 ID;letter-spacing:-.045em}
   img{position:absolute;width:250px;border:8px solid #fff;border-radius:36px;box-shadow:0 24px 50px -14px rgba(27,55,176,.45)}img:first-of-type{left:690px;top:180px}img:last-of-type{left:912px;top:80px}
   </style><div class=brand>${readFileSync(join(OUT, 'studioglsc-monogramme.svg'), 'utf8').replace(/ width="[\d.]+" height="[\d.]+"/, '')}<span>Studio<b>GLSC</b></span></div>
-  <h1>Création<br>de sites<br>internet</h1><div class=prix><b>${T.site}</b> par mois</div>${['gite', 'restaurant'].map((d) => `<img src="file://${join(ROOT, `assets/img/demo-${d}-mobile.webp`)}" alt="">`).join('')}`;
+  <h1>Création<br>de sites<br>internet</h1><div class=prix><b>${T.site}</b> par mois<br><small>Un an minimum</small></div>${['gite', 'restaurant'].map((d) => `<img src="file://${join(ROOT, `assets/img/demo-${d}-mobile.webp`)}" alt="">`).join('')}`;
   writeFileSync(join(dir, 'og.html'), html);
   const pg = await ctx.newPage(); await pg.setViewportSize({ width: 1200, height: 630 }); await pg.goto('file://' + join(dir, 'og.html')); await pg.waitForTimeout(400);
   await pg.screenshot({ path: join(ROOT, 'assets/img/og.png'), clip: { x: 0, y: 0, width: 1200, height: 630 } }); 

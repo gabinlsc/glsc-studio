@@ -41,7 +41,7 @@ Sur le serveur, en root : `curl -fsSL https://raw.githubusercontent.com/gabinlsc
 
 ## Offre et prix
 
-Un seul abonnement affiché, avec une variante boutique, un an minimum. Les prix, la durée, le nombre de pages et le temps de modification viennent d'un seul fichier : `tools/content/offres.mjs`. `node tools/build-site.mjs` les reporte partout (jetons `{{site}}`, `{{boutique}}`…), conditions de vente et données structurées comprises. Pour changer un prix : modifier ce fichier, relancer le build, puis `node tools/build-brand.mjs partage` pour l'image de partage. Les films de `promo/` citent l'ancienne offre : voir `promo/README.md`.
+Un seul abonnement affiché, avec une variante boutique, un an minimum. Les prix, la durée, le nombre de pages et le temps de modification viennent d'un seul fichier : `tools/content/offres.mjs`. `node tools/build-site.mjs` les reporte partout (jetons `{{site}}`, `{{boutique}}`…), conditions de vente et données structurées comprises. Pour changer un prix : modifier ce fichier, relancer le build, puis `node tools/build-brand.mjs partage` pour l'image de partage. Les vidéos de `promo/` affichent le prix : les refaire aussi.
 
 ## Pages de contenu et référencement
 

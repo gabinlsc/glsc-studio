@@ -187,9 +187,9 @@
   function scene7(t) { // 26 à 30 : l'offre ; la goutte finale relance la boucle
     rect(0, 0, W, H, bleu);
     const l = (txt, y, taille, a, c = blanc) => { const k = saute(p(t, a, a + .28)); if (k > 0) avec(() => { X.beginPath(); X.rect(0, y - taille * .95, W, taille * 1.3); X.clip(); mot(txt, 540, y + (1 - k) * taille, taille, c); }); };
-    l('Votre site', 440, 196, 26); l('en ligne pour', 610, 160, 26.12); const PRIX = window.OFFRES.express + ' €';
+    l('Votre site', 440, 196, 26); l('en ligne pour', 610, 160, 26.12); const PRIX = window.OFFRES.site + ' €';
     const k = saute(p(t, 26.5, 26.8)); if (k > 0) avec(() => { place(540, 940, k * (1 + .02 * Math.sin((t - 26.8) * TAU * 2) * (t > 26.8 ? 1 : 0)), (1 - k) * -.2); mot(PRIX, 0, 0, 340, lampe, { l: -.05 }); });
-    const q = sort(p(t, 27, 27.35)); avec(() => { X.globalAlpha = q; X.translate(0, (1 - q) * 60); mot('Une page, payée une fois. Première version', 540, 1040, 40, pale, { f: 'Inter', g: 500, l: -.02 }); mot('en 48 h ouvrées après réception de vos contenus.', 540, 1094, 40, pale, { f: 'Inter', g: 500, l: -.02 }); });
+    const q = sort(p(t, 27, 27.35)); avec(() => { X.globalAlpha = q; X.translate(0, (1 - q) * 60); mot('par mois, un an minimum', 540, 1056, 66, blanc, { f: 'Inter', g: 600, l: -.03 }); mot('Nom de domaine et hébergement compris.', 540, 1126, 40, pale, { f: 'Inter', g: 500, l: -.02 }); });
     const r = saute(p(t, 27.5, 27.8)); if (r > 0) avec(() => { place(540, 1290, r); X.font = '700 92px ID'; X.letterSpacing = '-3.7px'; const w = X.measureText('studio.glsc.fr').width, L = w + 132 + 90; rect(-L / 2, -92, L, 184, blanc, 28); avec(() => { place(-L / 2 + 30, -62, 124 / 64); rect(0, 0, 64, 64, bleu, 16); trace(LOGO, blanc); }); mot('studio.glsc.fr', -L / 2 + 180, 30, 92, encre, { a: 'left' }); });
     const n = 1590, x = mix(-170, 760, sort(p(t, 26.4, 29))), ploc = t > 29 ? Math.sin((t - 29) * 22) * Math.exp(-(t - 29) * 5) : 0, ploc2 = t > 29.5 ? Math.sin((t - 29.5) * 22) * Math.exp(-(t - 29.5) * 5) : 0;
     avec(() => { place(x, n - 26 + Math.sin(t * 4) * 10 + (ploc + ploc2) * 26, 1.75, Math.sin(t * 3) * .08); canard(); });

@@ -33,6 +33,13 @@ assert.equal(ABO.site * ABO.mois, +plat(T.anSite).replace(/\D/g, '')); ok('prix 
 await pg.goto(base + '/cgv.html'); const cgv = await texte('main');
 for (const t of [`${SITE} par mois`, `${BOUTIQUE} par mois`, plat(T.anSite), plat(T.anBoutique), `${ABO.minutes} minutes`, 'douze mois', '14 jours']) assert.ok(cgv.includes(t), 'CGV : ' + t); ok('conditions de vente : mêmes prix, même durée que la page Prix');
 for (const p of PAGES.filter((x) => !/^\/(demos\/.|introuvable)/.test(x))) { const html = plat(readFileSync(join(ROOT, p.endsWith('/') ? p + 'index.html' : p), 'utf8')); assert.doesNotMatch(html, /\b(590|790|990|1 490) €|Sérénité|Pack Lancement|Express\b|\{\{/, p); } ok('aucun ancien prix ni ancienne formule');
+// le prix mensuel n'est jamais montré seul : la durée minimale l'accompagne dans la page, et dans chaque titre ou description qui le cite
+for (const p of PAGES.filter((x) => !/^\/(demos\/.|introuvable)/.test(x))) {
+  const html = plat(readFileSync(join(ROOT, p.endsWith('/') ? p + 'index.html' : p), 'utf8')), main = html.slice(html.indexOf('<main'));
+  if (/\d €( <[^>]+>| |<[^>]+>)*par mois/.test(main)) assert.match(main, /un an minimum|douze mois/i, p + ' : prix sans la durée');
+  for (const [, c] of html.matchAll(/(?:<title>|content=")([^"<]*)/g)) if (/€/.test(c)) assert.match(c, /un an minimum/i, p + ' : ' + c);
+}
+ok('le prix mensuel est toujours accompagné de « un an minimum »');
 
 // ---------------- les démos
 await pg.goto(base + '/demos/'); const demos = await pg.$$eval('.demos a', (l) => l.map((a) => [a.getAttribute('href'), a.textContent.trim()])); assert.equal(demos.length, 6);
