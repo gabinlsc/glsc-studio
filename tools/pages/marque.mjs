@@ -2,11 +2,9 @@
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { esc } from '../html.mjs';
-import * as D from '../dessins.mjs';
 import { ROOT, page } from '../gabarit.mjs';
 import { T } from '../content/offres.mjs';
 
-const FILMS = [['complet-h', 'Film complet, horizontal', '47 s, 1280 × 720'], ['complet-v', 'Film complet, vertical', '47 s, 720 × 1280'], ['court-h', 'Version courte, horizontale', '17 s, 1280 × 720'], ['court-v', 'Version courte, verticale', '17 s, 720 × 1280']];
 const fileSize = (u) => (statSync(join(ROOT, u)).size / 1048576).toFixed(1).replace('.', ',') + ' Mo';
 const GPATH = readFileSync(join(ROOT, 'assets/favicon.svg'), 'utf8').split('<path d="')[1].split('"')[0];
 const ZIP_SIZE = Math.round(statSync(join(ROOT, 'assets/brand/studioglsc-kit-de-marque.zip')).size / 1024) + ' Ko';
@@ -19,14 +17,14 @@ export function marque() {
   const COLORS = [
     ['Bleu StudioGLSC', '#2447D6', 'Couleur principale', 'Boutons, liens, monogramme, accents.', '#FFFFFF', 'main'],
     ['Bleu profond', '#1B37B0', 'Survol et états actifs', 'Quand un élément bleu est survolé ou pressé.', '#FFFFFF', ''],
-    ['Bleu pâle', '#E9EEFE', 'Fond doux', 'Sections calmes, murs clairs.', '#0B1220', ''],
-    ['Encre', '#0B1220', 'Texte et fonds sombres', 'Titres, texte courant, scène de contact.', '#FFFFFF', ''],
+    ['Bleu ciel', '#DFE8FF', 'Fond de page', 'Le fond de tout le site.', '#0B1220', ''],
+    ['Bleu pâle', '#E9EEFE', 'Fond doux', 'Lignes et éléments calmes.', '#0B1220', ''],
+    ['Encre', '#0B1220', 'Texte et fonds sombres', 'Titres et texte courant.', '#FFFFFF', ''],
     ['Gris texte', '#566074', 'Texte secondaire', 'Légendes, descriptions, informations discrètes.', '#FFFFFF', ''],
     ['Filet', '#CFD5E1', 'Séparateurs', 'Lignes entre deux informations.', '#0B1220', ''],
-    ['Bleu clair', '#A9BAF3', 'Dessins', 'Rideaux, fenêtres, murs au second plan.', '#0B1220', ''],
-    ['Blanc', '#FFFFFF', 'Fond de page', 'Papier, vitrines, portes, champs de formulaire.', '#0B1220', ''],
-    ['Or', '#D9A441', 'Accent', 'Rare : le jaune des cirés, le choix en cours, le clavier.', '#0B1220', ''],
-    ['Nuit', '#0A0F1C', 'Fond du thème sombre', 'Arrière-plan du site en thème sombre ; le bleu reste le même.', '#FFFFFF', 'dark'],
+    ['Bleu clair', '#A9BAF3', 'Accent doux', 'Sélections, graphiques, aplats.', '#0B1220', ''],
+    ['Blanc', '#FFFFFF', 'Feuilles', 'Feuilles arrondies, boutons, champs de formulaire.', '#0B1220', ''],
+    ['Or', '#D9A441', 'Accent', 'Rare. Jamais pour du texte.', '#0B1220', ''],
   ];
   const swatch = ([name, hex, role, use, on, kind]) => `<li class="bk-sw"><button type="button" class="bk-sw-chip" data-copy="${hex}" data-copied="Couleur copiée" aria-label="Copier ${esc(name)} ${hex}"><span class="bk-sw-fill" data-bg="${hex}" data-fg="${on}"><b>${esc(name)}</b><span>Copier ${hex}</span></span></button><dl class="bk-sw-meta"><div><dt>HEX</dt><dd>${hex}</dd></div><div><dt>RVB</dt><dd>${rgb(hex)}</dd></div><div><dt>Rôle</dt><dd>${esc(role)}</dd></div></dl><p class="discret">${esc(use)}</p><p class="bk-ct">Texte ${on === '#FFFFFF' ? 'blanc' : 'sombre'} dessus : <b>${ratio(hex, on).toFixed(1)}:1</b>, ${badge(ratio(hex, on))}</p></li>`;
   const logoCards = [
@@ -48,7 +46,7 @@ export function marque() {
   ];
   const tones = [
     ['Clair', 'On dit ce qu’on fait, avec des mots simples.', 'Nous mettons en œuvre une solution digitale omnicanale.', 'Je crée votre site et il fonctionne sur téléphone.'],
-    ['Direct', 'Une phrase, une idée. Le prix et le délai d’abord.', 'Nos tarifs sont disponibles sur demande après étude.', `Express : ${T.express}, première version en 48 h.`],
+    ['Direct', 'Une phrase, une idée. Le prix d’abord.', 'Nos tarifs sont disponibles sur demande après étude.', `${T.site} par mois. Un an minimum.`],
     ['Humain', 'On parle à une personne, pas à un « utilisateur ».', 'Les utilisateurs peuvent contacter notre équipe.', 'Vous m’écrivez, je vous réponds moi-même.'],
     ['Honnête', 'On n’invente ni références, ni garanties.', 'Plus de 500 clients satisfaits.', 'Studio indépendant, quelques projets, un suivi de près.'],
   ];
@@ -100,17 +98,16 @@ export function marque() {
         <div class="bk-scale">
           <div><span class="bk-l">Titre 1</span><p class="s1">Un prix clair.</p></div>
           <div><span class="bk-l">Titre 2</span><p class="s2">Votre site vous appartient.</p></div>
-          <div><span class="bk-l">Titre 3</span><p class="s3">Première version en 48 h</p></div>
+          <div><span class="bk-l">Titre 3</span><p class="s3">Ce qui est compris</p></div>
           <div><span class="bk-l">Texte, Inter 400</span><p class="s4">Clair, rapide et pensé pour que vos clients trouvent l’essentiel.</p></div>
-          <div><span class="bk-l">Bouton, Inter 600</span><p class="s5">Échange gratuit</p></div>
+          <div><span class="bk-l">Bouton, Inter 600</span><p class="s5">Appeler</p></div>
         </div>
       </div>
     </div></section>
 
     <section class="pale" id="interface"><div class="wrap">
-      <div class="section-head"><h2>La rue.</h2><p>Le site est une rue commerçante de Bretagne. Aplats de couleur, traits d’encre, pas d’ombre ni de dégradé.</p></div>
-      <div class="bk-rue" aria-hidden="true"><span class="bk-m1">${D.MAISON_EXPRESS}</span><span class="bk-m2">${D.MAISON_VITRINE}</span><span class="bk-m3">${D.MAISON_BOUTIQUE}</span>${[D.LEA, D.YANN, D.NOAM].map((p) => `<span class="bk-p">${D.personnage(p)}</span>`).join('')}</div>
-      <ul class="bk-dos bk-regles"><li class="bk-do"><h3>Les maisons</h3><p class="discret">Bleues, blanches ou encre. Un toit, une porte, des fenêtres. Elles grandissent avec l’offre.</p></li><li class="bk-do"><h3>Les gens</h3><p class="discret">Une silhouette simple, un manteau de couleur, pas de visage détaillé. Ils entrent, ils sortent, ils passent.</p></li><li class="bk-do"><h3>Les boutons</h3><p class="rangee"><a class="btn btn-bleu" href="#interface">Principal</a><a class="btn btn-contour" href="#interface">Secondaire</a></p></li></ul>
+      <div class="section-head"><h2>Un fond bleu, des feuilles blanches.</h2><p>Gros texte, coins arrondis, boutons ronds. Une idée par page, pas de dessin.</p></div>
+      <p class="rangee"><a class="btn btn-bleu" href="#interface">Principal</a><a class="btn btn-contour" href="#interface">Secondaire</a></p>
     </div></section>
 
     <section class="section" id="ton"><div class="wrap">
@@ -126,22 +123,17 @@ export function marque() {
         <li><div class="bk-soc-img wide"><img src="/assets/img/og.png" alt="Image de partage StudioGLSC" width="300" height="158" loading="lazy"></div><h3>Image de partage</h3><p class="discret">1200 × 630 px. Affichée quand un lien du site est partagé.</p><div class="bk-dl"><a href="/assets/img/og.png" download>PNG</a></div></li>
       </ul>
       <div class="bk-boiler">
-        <div><h3>Présentation courte</h3><p id="boiler">StudioGLSC est le studio web indépendant de Gabin Lescoat, en Bretagne. Il crée des sites vitrines clairs et rapides pour les artisans, commerçants et indépendants : première version en 48 h, paiement ponctuel, et vous restez propriétaire de votre site.</p></div>
-        <button type="button" class="btn btn-contour" data-copy="StudioGLSC est le studio web indépendant de Gabin Lescoat, en Bretagne. Il crée des sites vitrines clairs et rapides pour les artisans, commerçants et indépendants : première version en 48 h, paiement ponctuel, et vous restez propriétaire de votre site." data-copied="Texte copié">Copier le texte</button>
+        <div><h3>Présentation courte</h3><p id="boiler">StudioGLSC est le studio web indépendant de Gabin Lescoat, en Bretagne. Il crée des sites internet pour les artisans, commerçants et associations, à ${T.site} par mois, un an minimum.</p></div>
+        <button type="button" class="btn btn-contour" data-copy="StudioGLSC est le studio web indépendant de Gabin Lescoat, en Bretagne. Il crée des sites internet pour les artisans, commerçants et associations, à ${T.site} par mois, un an minimum." data-copied="Texte copié">Copier le texte</button>
       </div>
-    </div></section>
-
-    <section class="section" id="films"><div class="wrap">
-      <div class="section-head"><h2>Le film de présentation, à partager.</h2><p>Quatre versions du même film : complète ou courte, horizontale pour le site et YouTube, verticale pour LinkedIn, Instagram et TikTok. Libres de droits pour présenter StudioGLSC.</p></div>
-      <ul class="bk-social">${FILMS.map(([slug, name, spec], i) => `<li><div class="bk-soc-img ${slug.endsWith('-v') ? 'av' : 'wide'}"><img src="/assets/video/studioglsc-${slug}.webp" alt="Image d’aperçu du film : ${name}" width="${slug.endsWith('-v') ? 180 : 300}" height="${slug.endsWith('-v') ? 320 : 169}" loading="lazy"></div><h3>${name}</h3><p class="discret">${spec}, ${fileSize('/assets/video/studioglsc-' + slug + '.mp4')}</p><div class="bk-dl"><a href="/assets/video/studioglsc-${slug}.mp4" download>MP4</a></div></li>`).join('')}</ul>
     </div></section>
 
     <section class="section" id="kit"><div class="wrap"><div class="bk-kit">
       <div><h2>Tout dans un seul fichier.</h2><p class="chapeau">Logos en SVG et PNG, palette CSS, avatar, bannière, image de partage et rappel des règles. ${ZIP_SIZE}.</p><ul class="bk-contents"><li>10 logos vectoriels (SVG)</li><li>8 images (PNG)</li><li>Variables CSS de la palette</li><li>Mémo des règles d’usage</li></ul></div>
-      <div class="bk-kit-cta"><a class="btn btn-blanc" href="/assets/brand/studioglsc-kit-de-marque.zip" download>Télécharger le kit</a><p class="discret">Une question sur l’utilisation de la marque ? <a href="mailto:pro@glsc.fr?subject=Utilisation%20de%20la%20marque%20StudioGLSC">pro@glsc.fr</a></p></div>
+      <div class="bk-kit-cta"><a class="btn btn-bleu" href="/assets/brand/studioglsc-kit-de-marque.zip" download>Télécharger le kit</a><p class="discret">Une question sur l’utilisation de la marque ? <a href="mailto:pro@glsc.fr?subject=Utilisation%20de%20la%20marque%20StudioGLSC">pro@glsc.fr</a></p></div>
     </div></div></section>` ;
   page({
-    path: '/marque/', title: 'Centre de marque : logo, couleurs, typographie', robots: 'noindex,follow', styles: ['/assets/brand.css'], scripts: ['/assets/brand.js'], corps, finDePage: { seul: true },
+    path: '/marque/', classe: 'marque', title: 'Centre de marque : logo, couleurs, typographie', robots: 'noindex,follow', styles: ['/assets/brand.css'], scripts: ['/assets/brand.js'], corps,
     desc: 'Le kit de marque StudioGLSC : logos en SVG et PNG, palette de couleurs, typographie, règles d’usage et ton éditorial. Téléchargez le kit complet.',
   });
 }

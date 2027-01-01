@@ -6,7 +6,7 @@ import { serve, ok } from './helpers.mjs';
 import assert from 'node:assert/strict';
 
 const THRESHOLDS = { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.95 };
-const PAGES = ['/', '/sites-pour/artisans-btp/', '/blog/cout-site-vitrine-artisan/', '/a-propos/'];
+const PAGES = ['/', '/prix/', '/contact/', '/sites-pour/artisans-btp/', '/blog/cout-site-vitrine-artisan/', '/a-propos/'];
 const { base, close } = await serve({ csp: true });
 const chrome = await launchChrome({ chromePath: process.env.CHROME_PATH || process.env.CHROMIUM_PATH, chromeFlags: ['--headless=new', '--no-sandbox'] });
 const low = [];

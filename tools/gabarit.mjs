@@ -2,8 +2,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { T } from './content/offres.mjs';
 import { esc, typographie } from './html.mjs';
-import { LOINTAIN } from './dessins.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/site.config.json'), 'utf8'));
@@ -17,48 +17,37 @@ export const orgRef = { '@type': 'ProfessionalService', name: 'StudioGLSC', url:
 export const PHOTO = existsSync(join(ROOT, 'assets/img/gabin.webp')) ? '/assets/img/gabin.webp' : '/assets/img/gabin.jpg';
 
 const G = readFileSync(join(ROOT, 'assets/favicon.svg'), 'utf8').split('<path d="')[1].split('"')[0].replace(/\d+\.\d+/g, (x) => String(+(+x).toFixed(2)));
-const LOGO = `<a class="logo" href="/" aria-label="StudioGLSC, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFFFFF"/><path d="${G}" fill="#2447D6"/></svg><span>StudioGLSC</span></a>`;
+const LOGO = `<a class="logo" href="/" aria-label="StudioGLSC, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2447D6"/><path d="${G}" fill="#FFFFFF"/></svg><span>Studio<b>GLSC</b></span></a>`;
 
-const LIENS = [['/demos/', 'Démos'], ['/#offres', 'Tarifs'], ['/sites-pour/', 'Métiers'], ['/blog/', 'Journal'], ['/a-propos/', 'Qui je suis']];
-const barre = (path) => {
-  const liens = LIENS.map(([href, t]) => `<a href="${path === '/' ? href.replace(/^\/#/, '#') : href}"${href === path ? ' aria-current="page"' : path.startsWith(href) ? ' aria-current="true"' : ''}>${t}</a>`).join('');
-  return `<header class="barre" id="header"><nav class="wrap" aria-label="Principal">
-    ${LOGO}
-    <div class="liens" id="desktop-nav">${liens}<a class="tel" href="${TEL.href}">${TEL.texte}</a></div>
-    <div class="pouce"><a class="btn btn-blanc" href="${TEL.href}">Appeler</a><button class="btn btn-trait" type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu">Menu</button></div>
-    <div class="menu" id="mobile-menu" hidden>${liens}</div>
-  </nav></header>`;
-};
+const ONGLETS = [['/', 'Accueil'], ['/prix/', 'Prix'], ['/demos/', 'Démos'], ['/contact/', 'Contact'], ['/mentions-legales.html', 'Légal']];
+const PAPIERS = ['/cgv.html', '/cgu.html'];
+const barre = (path) => `<header class="barre" id="header">${LOGO}
+    <nav class="onglets" aria-label="Principal">${ONGLETS.map(([href, t]) => `<a href="${href}"${href === path || (t === 'Légal' && PAPIERS.includes(path)) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+    <a class="tel" href="${TEL.href}">${TEL.texte}</a></header>`;
 
-// Colonnes du pied de page : remplies par build-site.mjs, qui connaît les métiers et les villes.
-let COLONNES = [];
-export const reglerPied = (colonnes) => { COLONNES = colonnes; };
-const pied = () => `<footer class="pied">
-      <div class="colonnes">${COLONNES.map(([titre, liens]) => `<div><p>${titre}</p><ul>${liens.map(([href, t]) => `<li><a href="${href}">${esc(t)}</a></li>`).join('')}</ul></div>`).join('')}</div>
-      <div class="mentions"><p>StudioGLSC, Gabin Lescoat, entrepreneur individuel. SIREN 132 216 086. TVA non applicable, art. 293 B du CGI.</p><button type="button" id="theme-toggle" hidden>Éteindre la lumière</button></div>
-    </footer>`;
-const LOIN = `<div class="lointain" aria-hidden="true">${LOINTAIN}</div>`;
-// Fin de page : l'invitation à appeler (toutes les pages), un contenu propre (le formulaire de l'accueil) ou le pied de page seul.
-export const fin = ({ titre = 'On ouvre la vôtre ?', contenu, encre = false, seul = false } = {}) => `<section class="fin${encre ? ' encre' : ''}${seul ? ' seul' : ''}"${seul ? '' : ' id="contact"'}>${LOIN}<div class="wrap">
-    ${seul ? '' : contenu || `<div class="rappel"><h2>${titre}</h2><div><p class="numero"><a href="${TEL.href}">${TEL.texte}</a></p><p class="rangee"><a class="btn btn-blanc" href="/#contact">Demander un devis gratuit</a><a href="mailto:pro@glsc.fr">pro@glsc.fr</a></p></div></div>`}
-    ${pied()}
-  </div></section>`;
+const PIED = [['/sites-pour/', 'Par métier'], ['/creation-site-web/', 'Par ville'], ['/blog/', 'Conseils'], ['/a-propos/', 'Qui je suis']];
+const pied = `<footer class="pied"><div class="wrap"><ul class="liens">${PIED.map(([href, t]) => `<li><a href="${href}">${t}</a></li>`).join('')}</ul>
+    <p>StudioGLSC, Gabin Lescoat, entrepreneur individuel. SIREN 132 216 086. TVA non applicable, art. 293 B du CGI.</p></div></footer>`;
+
+// Blocs communs : le bouton d'appel, et la ligne « prix + bouton ».
+export const appeler = `<a class="btn btn-bleu grand" href="${TEL.href}">Appeler le ${TEL.texte}</a>`;
+export const lignePrix = `<div class="ligne"><p class="prix"><b>${T.site}</b> par mois<span>Un an minimum</span></p>${appeler}</div>`;
 
 export const fil = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([label, href], i) => ({ '@type': 'ListItem', position: i + 1, name: label, item: ORIGIN + href })) });
 export const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 export const registre = []; // pages indexables : plan du site et recherche de la page 404
 /** Écrit une page. `path` finit par « / » (dossier) ou par « .html ». `search: null` : absente de la recherche et du plan du site. */
-export function page({ path, title, desc, ogTitle, ogDesc, type = 'website', jsonld = [], robots = 'index,follow', search = [], styles = [], scripts = [], avantTete = '', corps, finDePage = {}, classe = '' }) {
+export function page({ path, title, desc, ogTitle, ogDesc, type = 'website', jsonld = [], robots = 'index,follow', search = [], styles = [], scripts = [], avantTete = '', corps, classe = '' }) {
   const url = ORIGIN + path, indexable = robots.startsWith('index');
   if (indexable && search) registre.push({ path, title, desc, keywords: search.join(' ') });
   const ld = jsonld.map((j) => `  <script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', ...j }, null, 2)}\n  </script>\n`).join('');
   const html = `<!doctype html>
-<html lang="fr" data-theme="light">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2447d6">
+  <meta name="theme-color" content="#dfe8ff">
   <title>${esc(title.includes('StudioGLSC') || title.length + 13 > 70 ? title : title + ' · StudioGLSC')}</title>
   <meta name="description" content="${esc(desc)}">
   <meta name="robots" content="${robots}">
@@ -87,7 +76,7 @@ ${ld}</head>
   <main id="contenu">
 ${corps}
   </main>
-  ${finDePage === null ? '' : fin(finDePage)}
+  ${pied}
 ${['/assets/studio.js', ...scripts].map((h) => `  <script src="${h}" defer></script>`).join('\n')}
 </body>
 </html>

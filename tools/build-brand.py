@@ -77,7 +77,7 @@ COLORS_CSS = """/* StudioGLSC — palette de marque */
   --glsc-blue: #2447D6;        /* bleu StudioGLSC (couleur principale) */
   --glsc-blue-deep: #1B37B0;   /* bleu profond (survol, états actifs) */
   --glsc-blue-soft: #E9EEFE;   /* bleu très pâle (fonds, pastilles) */
-  --glsc-night: #0A0F1C;       /* nuit (fond du thème sombre) */
+  --glsc-night: #0A0F1C;       /* nuit (fonds sombres) */
   --glsc-ink: #0B1220;         /* encre (texte, fonds sombres) */
   --glsc-muted: #566074;       /* gris texte secondaire */
   --glsc-line: #E1E5ED;        /* filets */

@@ -14,13 +14,7 @@ for (const theme of ['light', 'dark']) {
     page.on('pageerror', (e) => issues.push(e.message));
     await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error('CSP ' + e.violatedDirective + ' ' + e.blockedURI)));
     await page.goto(base + path, { waitUntil: 'networkidle' });
-    if (path === '/') { // les parties interactives ne doivent pas non plus être bloquées
-      await page.click('#theme-toggle');
-      await page.fill('#metier', 'fabricante de voiles'); await page.fill('#entreprise', 'Voiles du Large'); await page.click('.phrase .btn'); await page.click('#couleurs button:nth-child(3)'); await page.keyboard.press('Escape');
-      await page.click('.f-restaurant'); await page.waitForSelector('#visite-cadre iframe'); await page.keyboard.press('Escape');
-      await page.locator('#heure').fill('22'); await page.locator('#sim-taille').fill('6'); await page.check('#sim-vente');
-      await page.waitForTimeout(400);
-    }
+    if (path === '/contact/') { await page.click('#step-send'); await page.waitForTimeout(100); } // le formulaire ne doit pas être bloqué
     assert.deepEqual(issues, [], `${path} (${theme}) : ${issues.join(' | ')}`);
     await page.close(); total++;
   }
